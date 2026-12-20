@@ -2,14 +2,14 @@
 
 LaTeX source and compiled PDF for the Web-Based Rickshaw Registration and Tracking System.
 
-The project book includes:
+The project book follows the approved reference's eight-chapter structure:
 
-- 13 project chapters
-- Context-level and Level-1 DFD diagrams
-- Role-based system and architecture diagrams
+- Context-level, Level-1, and GPS Level-2 DFD diagrams
+- System architecture, workflow, and database diagrams
 - Owner, driver, administrator, and AI assistant screenshots
 - Important authentication, GPS, rickshaw, and routing source-code excerpts
 - Verified demo data and commercial-planning information
+- A clear separation between demo data, pilot targets, and measured results
 
 ## Main PDF
 

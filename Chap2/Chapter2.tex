@@ -1,58 +1,22 @@
-\chapter{Background and Related Concepts}
+\chapter{Literature Review}
 
 \section{Introduction}
-A modern rickshaw information platform needs to connect people, vehicles, location updates, and administrative records. This chapter explains the concepts and tools used in the project.
+This chapter reviews the ideas behind digital fleet records, role-based web applications, and browser-based location sharing. It compares common manual and digital approaches with the needs addressed by the Rickshaw Traffic Management and Tracking System.
 
-\section{Digital Rickshaw Fleet Management}
-A fleet record can hold a vehicle number, owner, assigned driver, status, location, activity, and complaints. When this information is stored in a relational database, authorized users can find one record instead of checking separate documents or conversations.
+\section{Related Works}
+Fleet-management platforms commonly combine vehicle registers, driver assignments, status information, and operational reports. Mapping applications add a visual view of reported positions, while account-based business systems use different permissions for owners, workers, and administrators. These are established software patterns rather than evidence that a particular commercial platform has been evaluated for this project.
 
-\section{Role-Based Systems}
-The project uses one account system with three main dashboard roles:
-\begin{itemize}
-    \item \textbf{Owner:} registers rickshaws, assigns drivers, views assigned locations, reviews rental income, and manages subscription plans.
-    \item \textbf{Driver:} views the driver profile and assigned rickshaw, records daily activity, shares GPS, and submits issues.
-    \item \textbf{Administrator:} approves accounts, reviews fleet actions and complaints, searches users and vehicles, and monitors dashboard counts.
-\end{itemize}
-The backend also has a \textbf{SUPER\_ADMIN} role. It is an elevated administrator with platform-wide access and the ability to create scoped admins and approve public registrations.
+The Rickshaw system applies these patterns to a small-vehicle operation: PostgreSQL stores relational fleet records, role-protected dashboards present relevant tasks, and Leaflet displays authorized GPS reports. Its focus is a practical web workflow rather than vehicle hardware, continuous telematics, or a citywide transport network.
 
-\section{GPS Sharing and Freshness}
-The driver dashboard sends browser GPS coordinates to the backend. The system stores one latest location per driver. A location remains \textbf{LIVE} for only two minutes after its update. It becomes \textbf{LAST\_KNOWN} when the driver stops sharing or its report is older than the live window.
+\section{Existing System Analysis}
+In a manual process, vehicle details may be kept in notebooks, spreadsheets, or separate message threads. Owners may contact drivers to confirm an assignment or status, while administrators may review records from several sources. A digital fleet platform can bring these records together, make them searchable, and show a timestamp beside reported locations.
 
-This approach protects users from seeing old locations as current. It also means GPS sharing does not continue unless the driver opens the dashboard and allows location permission.
+The proposed application centralizes owner, driver, and administrator tasks. It records rickshaws and assignments, accepts driver activity and location updates, and provides controlled administrative review. The benefit is better organization and visibility of the records entered into the system; it does not independently verify every real-world event.
 
-\section{Web Technology}
-\begin{itemize}
-    \item \textbf{React 19 and TypeScript:} build the interactive role-based interface.
-    \item \textbf{Vite:} provides development and production builds.
-    \item \textbf{React Router:} handles public and dashboard navigation.
-    \item \textbf{Redux Toolkit:} manages shared application state.
-    \item \textbf{Leaflet and React Leaflet:} display fleet locations on maps.
-    \item \textbf{Tailwind CSS:} provides responsive interface styling.
-\end{itemize}
+\section{Limitations of Existing Systems}
+Paper and disconnected digital records can be duplicated, become outdated, and take time to search. Phone-based updates also depend on a person being reachable and may not leave a consistent history. Generic fleet software may not match the approval workflow, role separation, language needs, or price model of a local rickshaw operation.
 
-\section{Backend Technology}
-\begin{itemize}
-    \item \textbf{Express.js:} exposes HTTP API routes.
-    \item \textbf{TypeScript:} checks server data structures.
-    \item \textbf{PostgreSQL:} stores users, owners, drivers, rickshaws, locations, trips, payments, complaints, and announcements.
-    \item \textbf{Prisma:} manages schema migrations and database access.
-    \item \textbf{JWT:} provides one-day bearer authentication.
-    \item \textbf{Zod:} validates request bodies.
-    \item \textbf{bcrypt:} hashes passwords.
-    \item \textbf{SSLCommerz:} provides optional owner-subscription checkout.
-    \item \textbf{Groq:} provides optional conversational AI responses. The backend also has built-in local answers.
-\end{itemize}
-
-\section{Security and Privacy}
-Rickshaw records may contain names, phone numbers, addresses, national identity data, and locations. The project encrypts saved NID values, limits sensitive search fields, uses bearer JWTs, checks roles on every protected route, and restricts scoped admins to assigned owners.
-
-\section{Feasibility}
-\begin{itemize}
-    \item \textbf{Technical:} the frontend and backend repositories contain working buildable applications.
-    \item \textbf{Operational:} the role-specific dashboards match owner, driver, and admin tasks.
-    \item \textbf{Economic:} the owner plan is BDT 100 per non-inactive rickshaw each month, with a seven-day trial.
-    \item \textbf{Privacy:} location sharing and personal information require clear consent and controlled access.
-\end{itemize}
+Digital systems have their own limitations. A web-based location feature depends on a compatible device, network availability, browser permission, and accurate user context. Data quality, privacy, security, and operational adoption still require clear procedures. The current project is a demonstrator and needs field testing before its suitability for larger fleets can be assessed.
 
 \section{Summary}
-The platform combines role-based access, GPS reporting, a PostgreSQL fleet database, optional billing, and a bilingual interface.
+This review connected the project to fleet registers, role-based applications, and mapping features. It identified the weaknesses of disconnected records while recognizing that a digital system still depends on accurate input, reliable connectivity, privacy controls, and user adoption.

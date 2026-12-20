@@ -1,79 +1,257 @@
-\chapter{Algorithms and Flowcharts}
+\chapter{System Design}
 
 \section{Introduction}
-This chapter presents the main algorithms and flow used for registration, login, GPS updates, subscriptions, and administrative searches.
+This chapter presents the application architecture and the information flows between users and the Rickshaw system. It also describes the main use cases, operational workflows, database relationships, and the handling of location and account data.
 
-\section{Registration Algorithm}
-\begin{enumerate}
-    \item Accept name, phone, password, optional email, role, and optional license number.
-    \item Validate required fields and role.
-    \item Normalize the phone number.
-    \item Hash the password with bcrypt.
-    \item Create a User and matching OWNER or DRIVER profile.
-    \item Set approval status to PENDING.
-    \item Return the created account information without the password.
-\end{enumerate}
+\section{System Architecture}
+The system separates the browser interface, API, and persistent database. Authentication middleware protects API operations, while Prisma mediates access to PostgreSQL. SSLCommerz and the optional AI provider are external services called by the backend.
 
-\section{Login Algorithm}
-\begin{enumerate}
-    \item Receive email or phone and password.
-    \item Find the matching account.
-    \item Compare the supplied password with the stored hash.
-    \item Reject restricted and pending or rejected accounts.
-    \item Sign a one-day JWT containing user ID and role.
-    \item Return the token and role-specific profile information.
-\end{enumerate}
+\subsection{Frontend Layer}
+The React and TypeScript frontend provides public pages and separate dashboards for owners, drivers, and administrators. It sends authenticated API requests and displays maps using Leaflet.
 
-\section{GPS Location Algorithm}
-\begin{enumerate}
-    \item Receive latitude, longitude, and optional accuracy.
-    \item Validate latitude from -90 to 90 and longitude from -180 to 180.
-    \item Find the signed-in driver profile.
-    \item Upsert one location record with source LIVE.
-    \item Set the driver's status to ONLINE.
-    \item If sharing stops, preserve the latest point as LAST\_KNOWN and set OFFLINE.
-    \item Mark a report live only if its update is no more than two minutes old.
-\end{enumerate}
+\subsection{Backend Layer}
+The Express and TypeScript backend exposes feature routes for authentication, profiles, drivers, rickshaws, administration, complaints, fleet actions, subscriptions, announcements, and AI assistance. Middleware verifies the JWT, role, and relevant access scope.
+
+\subsection{Database Layer}
+PostgreSQL stores user identities and roles, owner and driver profiles, rickshaws, latest driver locations, trips, payments, complaints, subscriptions, and administrative records. Prisma defines relationships and applies schema migrations.
+
+\subsection{External Service Integration}
+The backend may communicate with SSLCommerz for subscription checkout and with an AI provider for assistant replies. Both integrations are optional and depend on backend environment configuration. A browser reports GPS through its location API; it is not an external server-side tracking provider.
+
+\subsection{System Architecture Workflow}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.7cm, >=stealth]
+\node (user) [io] {Owner / Driver / Admin};
+\node (web) [process, right of=user, xshift=2.2cm] {React Web App};
+\node (api) [process, right of=web, xshift=2.4cm] {Express API};
+\node (db) [io, right of=api, xshift=2.4cm] {PostgreSQL};
+\node (pay) [io, below of=api, yshift=-1.2cm] {SSLCommerz};
+\node (ai) [io, above of=api, yshift=1.2cm] {Optional AI};
+\draw [arrow] (user) -- (web);
+\draw [arrow] (web) -- node[above]{HTTPS / JSON} (api);
+\draw [arrow] (api) -- node[above]{Prisma} (db);
+\draw [arrow] (db) -- (api);
+\draw [arrow] (api) -- node[right]{Optional checkout} (pay);
+\draw [arrow] (pay) -- (api);
+\draw [arrow] (api) -- node[right]{Optional request} (ai);
+\draw [arrow] (ai) -- (api);
+\end{tikzpicture}}
+\caption{High-level Rickshaw system architecture}
+\label{fig:system_architecture}
+\end{figure}
+
+\section{Data Flow Diagrams (DFD Level 0 to Level 2)}
+The diagrams below show the system boundary, principal processes, and a more detailed GPS-sharing flow. They describe the implemented information exchange rather than continuous vehicle tracking.
+
+\subsection{DFD Level 0 (Context Diagram)}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{
+\begin{tikzpicture}[node distance=3.0cm, >=stealth]
+\node (owner) [io] {Owner};
+\node (driver) [io, below of=owner, yshift=-1.1cm] {Driver};
+\node (admin) [io, above of=owner, yshift=1.1cm] {Admin};
+\node (system) [process, right of=owner, xshift=4.0cm, minimum width=4cm, minimum height=2cm] {Rickshaw Management System};
+\node (db) [io, right of=system, xshift=3.8cm] {PostgreSQL};
+\draw [arrow] (owner) -- node[above]{Fleet, assignment, subscription} (system);
+\draw [arrow] (system) -- node[below]{Fleet and location views} (owner);
+\draw [arrow] (driver) -- node[below]{Activity and GPS reports} (system);
+\draw [arrow] (system) -- node[above]{Assignment and status} (driver);
+\draw [arrow] (admin) -- node[above]{Approvals and review actions} (system);
+\draw [arrow] (system) -- node[below]{Summaries and records} (admin);
+\draw [arrow] (system) -- node[above]{Read and write records} (db);
+\draw [arrow] (db) -- node[below]{Stored data} (system);
+\end{tikzpicture}}
+\caption{DFD Level 0: context diagram}
+\label{fig:dfd0}
+\end{figure}
+
+\subsection{DFD Level 1 (System Decomposition)}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.6cm, >=stealth]
+\node (users) [io] {Users};
+\node (auth) [process, right of=users, xshift=2.0cm] {1.0 Accounts};
+\node (fleet) [process, right of=auth, xshift=2.7cm] {2.0 Fleet};
+\node (gps) [process, below of=fleet, yshift=-1.0cm] {3.0 GPS};
+\node (admin) [process, left of=gps, xshift=-2.7cm] {4.0 Admin};
+\node (billing) [process, below of=gps, yshift=-1.0cm] {5.0 Subscription};
+\node (store) [io, right of=fleet, xshift=2.8cm] {PostgreSQL};
+\node (gateway) [io, right of=billing, xshift=2.8cm] {SSLCommerz};
+\draw [arrow] (users) -- node[above]{Register / sign in} (auth);
+\draw [arrow] (auth) -- node[above]{Authorized identity} (fleet);
+\draw [arrow] (fleet) -- (gps);
+\draw [arrow] (gps) -- (admin);
+\draw [arrow] (admin) -- (auth);
+\draw [arrow] (fleet) -- node[above]{Fleet records} (store);
+\draw [arrow] (gps) -- node[above]{Latest point} (store);
+\draw [arrow] (admin) -- node[below]{Reviews and actions} (store);
+\draw [arrow] (billing) -- node[below]{Checkout} (gateway);
+\draw [arrow] (gateway) -- node[above]{Payment result} (billing);
+\draw [arrow] (billing) -- node[above]{Plan status} (store);
+\end{tikzpicture}}
+\caption{DFD Level 1: principal system processes}
+\label{fig:dfd1}
+\end{figure}
+
+\subsection{DFD Level 2 (GPS Location Sharing)}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.93\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.4cm, >=stealth]
+\node (driver) [io] {Driver};
+\node (browser) [process, right of=driver, xshift=2.4cm] {3.1 Request permission};
+\node (validate) [process, right of=browser, xshift=2.7cm] {3.2 Validate coordinates};
+\node (save) [process, right of=validate, xshift=2.7cm] {3.3 Save latest point};
+\node (db) [io, below of=save, yshift=-1.0cm] {DriverLocation};
+\node (view) [process, below of=validate, yshift=-1.0cm] {3.4 Apply freshness rule};
+\node (owner) [io, left of=view, xshift=-2.7cm] {Authorized map};
+\draw [arrow] (driver) -- node[above]{Start / stop} (browser);
+\draw [arrow] (browser) -- node[above]{Coordinates} (validate);
+\draw [arrow] (validate) -- node[above]{Valid point} (save);
+\draw [arrow] (save) -- (db);
+\draw [arrow] (db) -- (view);
+\draw [arrow] (view) -- node[above]{Live or last known} (owner);
+\end{tikzpicture}}
+\caption{DFD Level 2: driver GPS sharing}
+\label{fig:dfd2_gps}
+\end{figure}
+
+\section{Use Case Diagram}
+\subsection{Introduction to Actors}
+The main actors are the owner, driver, and administrator. A super administrator performs additional approval and delegated-access tasks. The payment gateway is an external service used only when subscription checkout is configured.
+
+\subsection{Description of Use Case}
+Owners manage their own rickshaws and review authorized information. Drivers manage their activity and may share location. Administrators review operational records and complaints according to their scope. Each protected action requires an approved account and the appropriate permission.
 
 \begin{figure}[htbp]
 \centering
-\resizebox{0.75\textwidth}{!}{
-\begin{tikzpicture}[node distance=1.5cm, >=stealth]
-\node (start) [startstop] {Start GPS sharing};
-\node (permission) [decision, below of=start, yshift=-0.5cm] {Permission granted?};
-\node (coords) [process, below of=permission, yshift=-0.8cm] {Validate coordinates};
-\node (valid) [decision, below of=coords, yshift=-0.5cm] {Valid?};
-\node (save) [process, below of=valid, yshift=-0.8cm] {Save LIVE location};
-\node (stop) [decision, below of=save, yshift=-0.7cm] {Sharing stopped?};
-\node (last) [process, below of=stop, yshift=-0.8cm] {Keep LAST\_KNOWN};
-\node (end) [startstop, right of=stop, xshift=3.5cm] {End};
-\draw [arrow] (start) -- (permission);
-\draw [arrow] (permission) -- node[right]{Yes} (coords);
-\draw [arrow] (permission) -- node[above]{No} (end);
-\draw [arrow] (coords) -- (valid);
-\draw [arrow] (valid) -- node[right]{Yes} (save);
-\draw [arrow] (valid) -- node[above]{No} (end);
-\draw [arrow] (save) -- (stop);
-\draw [arrow] (stop) -- node[right]{Yes} (last);
-\draw [arrow] (stop) -- node[above]{No} (end);
-\draw [arrow] (last) -- (end);
+\resizebox{0.95\textwidth}{!}{
+\begin{tikzpicture}[node distance=1.8cm, >=stealth]
+\node (owner) [io] {Owner};
+\node (driver) [io, below of=owner, yshift=-0.4cm] {Driver};
+\node (admin) [io, below of=driver, yshift=-0.4cm] {Administrator};
+\node (login) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, right of=owner, xshift=4.2cm] {Register / sign in};
+\node (fleet) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=login] {Manage fleet};
+\node (gps) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=fleet] {Share GPS};
+\node (review) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=gps] {Review records};
+\node (subscribe) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=review] {Manage subscription};
+\draw [arrow] (owner) -- (login);
+\draw [arrow] (driver) -- (login);
+\draw [arrow] (admin) -- (login);
+\draw [arrow] (owner) -- (fleet);
+\draw [arrow] (driver) -- (gps);
+\draw [arrow] (admin) -- (review);
+\draw [arrow] (owner) -- (subscribe);
 \end{tikzpicture}}
-\caption{GPS sharing and stop-sharing flow}
-\label{fig:gps_flow}
+\caption{Principal Rickshaw system use cases}
+\label{fig:use_cases}
 \end{figure}
 
-\section{Owner Subscription Algorithm}
+\begin{table}[htbp]
+\centering
+\caption{Principal use cases}
+\begin{tabular}{|p{3.2cm}|p{3cm}|p{6.5cm}|}
+\hline
+\textbf{Use case} & \textbf{Actor} & \textbf{Outcome} \\ \hline
+Register and sign in & Owner or driver & Pending account is reviewed; approved user receives role access. \\ \hline
+Manage rickshaw & Owner & Owned vehicle record is created or updated and an approved driver may be assigned. \\ \hline
+Share GPS & Driver & A validated latest point is stored and shown as live only while fresh. \\ \hline
+Review operations & Administrator & Authorized summaries, complaints, fleet actions, and search results are available. \\ \hline
+Pay subscription & Owner & Optional gateway payment is verified before subscription status changes. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Activity Diagram}
+\subsection{User Authentication Activity Flow}
+Registration creates a pending owner or driver account. A super administrator reviews the request. Login then checks the password and approval status before a token is issued. Missing, rejected, or restricted accounts receive an error instead of normal access.
+
+\subsection{Rickshaw Assignment Activity Flow}
+An owner selects a rickshaw and an approved driver. The API confirms that the rickshaw belongs to that owner, the driver is eligible, and applicable assignment constraints are satisfied before saving the relationship.
+
+\subsection{GPS Location Sharing Activity Flow}
 \begin{enumerate}
-    \item Count the owner's non-inactive rickshaws.
-    \item Multiply the count by BDT 100 to calculate the monthly amount.
-    \item Start a seven-day trial for a new owner subscription.
-    \item Send the owner to SSLCommerz only when checkout credentials are available.
-    \item Validate successful payment with the gateway.
-    \item Set a paid-until date and retain the payment record.
+    \item The driver starts sharing from the dashboard.
+    \item The browser requests location permission; if denied, no new location is sent.
+    \item The API validates latitude and longitude and stores the latest point.
+    \item Authorized maps show a point as live only within two minutes of its update.
+    \item When sharing stops, the latest point remains available as last known.
 \end{enumerate}
 
-\section{Search and Complexity}
-Admin search uses a server-side search term and limits its result to 50 records. Fleet and location lists are limited to 100 records. These limits reduce unnecessary response size. Exact lookups, such as unique emails and plates, benefit from database indexes. The system should measure real response time in a pilot before making numerical performance claims.
+\section{Sequence Diagram}
+\subsection{Login Sequence}
+The browser sends credentials to the authentication route. The API finds the account, compares the password hash, checks approval and restriction states, signs a one-day JWT, and returns it with role-specific profile information.
+
+\subsection{Rickshaw Registration Sequence}
+The owner submits vehicle details through the frontend. The backend verifies the JWT and owner profile, validates the request, generates the owner-based plate sequence, stores the rickshaw through Prisma, and returns the saved record.
+
+\subsection{GPS Location Sharing Sequence}
+The browser obtains a permitted location and sends it with the driver's JWT. The API validates the coordinates, upserts the driver's latest point, and returns the resulting status. Authorized clients retrieve the point and apply the two-minute freshness rule.
+
+\section{Class Diagram}
+\subsection{User and Profile Classes}
+The User record stores identity, role, password hash, approval state, and restriction state. An owner or driver profile extends the account with role-specific information.
+
+\subsection{Fleet and Location Classes}
+An Owner can have many Rickshaw records. A rickshaw may have one assigned Driver. A Driver has one latest DriverLocation. The location includes coordinates, accuracy, source, and update time.
+
+\subsection{Operational Record Classes}
+Trip and Payment records describe the available trip-related data. Complaint, FleetAction, OwnerSubscription, and announcement records support reporting, subscription, and administration features.
+
+\subsection{Interrelationships between Classes}
+Foreign keys connect profiles, rickshaws, drivers, and operational records. Ownership checks in the API complement database relationships to prevent one owner from changing another owner's fleet.
+
+\section{Database Design (ER Diagram \& Schema)}
+\subsection{Main Entities of the Database}
+\begin{table}[htbp]
+\centering
+\caption{Main database entities}
+\begin{tabular}{|p{3cm}|p{9cm}|}
+\hline
+\textbf{Entity} & \textbf{Purpose} \\ \hline
+User, Owner, Driver & Identity, role, approval state, and role-specific profiles. \\ \hline
+Rickshaw & Vehicle identifier, status, owner, and optional assigned driver. \\ \hline
+DriverLocation & Latest coordinates, source, accuracy, and timestamp for a driver. \\ \hline
+Trip, Payment & Trip-related demonstration and payment records. \\ \hline
+Complaint, FleetAction & User-submitted issue, lost-rickshaw, and removal reports. \\ \hline
+OwnerSubscription & Trial, payment status, and paid-through date. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Entity Relationship Diagram}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.5cm, >=stealth]
+\node (user) [process] {User};
+\node (owner) [io, below left of=user, xshift=-1.0cm] {Owner};
+\node (driver) [io, below right of=user, xshift=1.0cm] {Driver};
+\node (rickshaw) [process, below of=owner, yshift=-1.0cm] {Rickshaw};
+\node (location) [io, right of=rickshaw, xshift=2.5cm] {DriverLocation};
+\node (trip) [io, below of=rickshaw, yshift=-1.0cm] {Trip};
+\node (complaint) [io, left of=trip, xshift=-2.4cm] {Complaint};
+\node (subscription) [io, below of=owner, yshift=-3.0cm] {Subscription};
+\draw [arrow] (user) -- (owner);
+\draw [arrow] (user) -- (driver);
+\draw [arrow] (owner) -- node[left]{owns} (rickshaw);
+\draw [arrow] (driver) -- node[above]{assigned to} (rickshaw);
+\draw [arrow] (driver) -- (location);
+\draw [arrow] (rickshaw) -- (trip);
+\draw [arrow] (user) -- (complaint);
+\draw [arrow] (owner) -- (subscription);
+\end{tikzpicture}}
+\caption{Simplified entity relationships}
+\label{fig:er_diagram}
+\end{figure}
+
+\subsection{Database Schema}
+Prisma models the relational schema and migrations. Unique constraints protect identifiers such as email, phone, license numbers, and rickshaw plates. Foreign keys maintain references between users, profiles, vehicles, and operational records. A unique driver-location relationship supports the single-latest-point behavior.
+
+\subsection{Importance of Databases}
+A relational database provides consistent ownership links and lets the backend retrieve records by authorized user, vehicle, or role. It also supports validation through unique constraints and foreign keys. Production use additionally requires managed backups, access monitoring, and a documented retention policy.
 
 \section{Summary}
-The main algorithms cover registration, login, GPS freshness, owner pricing, search, and limits.
+The design combines role-protected web access, relational fleet data, and optional external services. Context, process, and GPS DFDs explain the core information flow; the remaining sections describe the main actors, workflows, classes, and database relationships.

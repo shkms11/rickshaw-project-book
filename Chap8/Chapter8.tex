@@ -1,126 +1,97 @@
-\chapter{User Interface and Deployment}
+\chapter{Future Work and Conclusion}
 
 \section{Introduction}
-This chapter presents the public and role-specific interfaces, deployment arrangement, and verification steps for the completed web application.
+This final chapter reviews the project's achievements and limitations, identifies practical future improvements, and concludes the report. It also separates the current demonstration data and commercial settings from outcomes that require a real pilot.
 
-\section{Interface Design}
-The interface uses a responsive layout and clear role-based navigation. It provides English and Bangla text, text-size preferences, profile controls, cards, tables, maps, dialogs, and status badges. The public home page gives an entry point for registration and login.
+\section{Project Achievements}
+The project provides a working foundation for organizing rickshaw fleet information through a web application. Its main achievements are summarized below.
 
-\section{Public Interface}
-The public page includes project information, feature highlights, registration/login controls, and a global AI assistant. An approved account is redirected to its role dashboard after login.
+\subsection{Role-Based Management}
+The system provides separate owner, driver, and administrator experiences, with approval workflows and scoped permissions for administrative accounts.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/home_page.jpg}
-\caption{Public homepage with login, registration, and role selection}
-\label{fig:screenshot_home}
-\end{figure}
+\subsection{GPS Location Reporting}
+Drivers can share browser-based locations by choice. The service validates coordinates, stores the latest point, and distinguishes a live point from a last-known point using a two-minute freshness window.
 
-\section{Owner Interface}
-The owner dashboard includes:
-\begin{itemize}
-    \item registered and active rickshaw counts;
-    \item rickshaw registration and model/status information;
-    \item driver assignment;
-    \item rental-income records;
-    \item live fleet locations;
-    \item subscription trial and monthly plan;
-    \item lost-rickshaw and issue reports.
-\end{itemize}
+\subsection{Rickshaw and Fleet Operations}
+Owners can register rickshaws and assign approved drivers. Fleet records and assignment checks provide a central place to review vehicle and driver information.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/owner_dashboard01.jpg}
-\caption{Owner dashboard with profile and subscription information}
-\label{fig:screenshot_owner1}
-\end{figure}
+\subsection{Administrative and Complaint Management}
+Administrative tools support account approval, search, complaints, fleet actions, announcements, and dashboard summaries, subject to the administrator's assigned scope.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/owner_dashboard02.jpg}
-\caption{Owner fleet and vehicle management interface}
-\label{fig:screenshot_owner2}
-\end{figure}
+\subsection{Subscription and Payment Support}
+The application includes a seven-day owner trial and a configured monthly price of BDT 100 per non-inactive rickshaw. Optional SSLCommerz checkout is available when deployment credentials and callback configuration are supplied.
 
-\section{Driver Interface}
-The driver dashboard includes:
-\begin{itemize}
-    \item profile and assigned rickshaw;
-    \item GPS start and stop controls;
-    \item running distance and activity entries;
-    \item issue submission;
-    \item wellbeing and service reminders.
-\end{itemize}
+\subsection{Assistant and Operational Information}
+An assistant provides general help and role-scoped summaries. The demo seed includes 9 users, 2 owners, 3 drivers, 4 rickshaws, 4 trips, 3 payments, 3 complaints, and 2 fictional GPS locations. These figures describe only the demonstration dataset.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/driver-dashboard01.jpg}
-\caption{Driver dashboard with wellbeing and activity controls}
-\label{fig:screenshot_driver1}
-\end{figure}
+\subsection{Use of Modern Technology}
+The frontend uses React, TypeScript, Vite, Redux Toolkit, React Router, and Leaflet. The backend uses Express, TypeScript, PostgreSQL, Prisma, JWT, bcrypt, and Zod. These tools provide a maintainable full-stack foundation for future testing and deployment.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/driver-dashboard02.jpg}
-\caption{Driver dashboard GPS and assigned-rickshaw interface}
-\label{fig:screenshot_driver2}
-\end{figure}
+\section{Project Limitations}
+\subsection{GPS and Connectivity}
+Location updates require a compatible browser, network access, user permission, and an open dashboard. The system does not provide dedicated-device tracking or guarantee continuous location history.
 
-\section{Admin Interface}
-The admin dashboard includes summary counts, managed accounts, approval queues for super administrators, search, fleet controls, complaint review, announcements, congestion reports, profile management, and a fleet map.
+\subsection{Incomplete Trip Workflow}
+Trip-related models and demonstration records exist, but the backend does not currently expose a complete trip-creation workflow.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/admin_dashboard01.jpg}
-\caption{Admin control center with notice and announcement tools}
-\label{fig:screenshot_admin1}
-\end{figure}
+\subsection{Payment Configuration}
+SSLCommerz checkout depends on valid merchant configuration and reachable callbacks. Demo or sandbox setup must not be described as proof of live payment processing.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/admin_dashboard02.jpg}
-\caption{Admin fleet controls and operational dashboard}
-\label{fig:screenshot_admin2}
-\end{figure}
+\subsection{Automated Test Coverage}
+The frontend repository has no Vitest test files, and lint findings remain. The recorded build checks do not replace end-to-end or security testing.
 
-\section{AI Assistant Interface}
-The floating assistant provides public help and role-scoped fleet summaries. It can report the latest recorded counts and explain the available dashboards.
+\subsection{Demonstration Data}
+Seed users, GPS positions, and operational records are examples. They do not represent real users, market size, or citywide vehicle counts.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{Chap8/screenshots/ai_assistant.jpg}
-\caption{AI assistant showing an administrator fleet summary}
-\label{fig:screenshot_ai}
-\end{figure}
+\subsection{Performance Evaluation}
+No load test has established behavior for a large fleet. Bundle size, database performance, pagination, and monitoring need further evaluation.
 
-\section{Deployment}
-The frontend repository is deployed as a GitHub Pages project and uses HashRouter. The backend repository is deployed on Vercel and exposes a health route that confirmed HTTP 200 during verification.
+\subsection{Privacy and Operational Procedures}
+Production use requires clear consent, access review, retention and deletion rules, support procedures, and a tested backup and recovery plan.
 
-\begin{table}[htbp]
-\caption{Deployment Information}
-\centering
-\begin{tabular}{|p{3cm}|p{9.5cm}|}
-\hline
-\textbf{Component} & \textbf{Deployment} \\ \hline
-Frontend & GitHub Pages project, React/Vite build. \\ \hline
-Backend & Vercel Express API at \texttt{https://rickshaw-backend.vercel.app}. \\ \hline
-Database & PostgreSQL through Prisma and the deployment \texttt{DATABASE\_URL}. \\ \hline
-GPS & HTTPS and browser permission are required for live sharing. \\ \hline
-Payment & Optional SSLCommerz sandbox or live checkout, configured only on the backend. \\ \hline
-\end{tabular}
-\end{table}
+\subsection{External Dependencies}
+Mapping tiles, payment processing, hosting, email or AI providers, and network availability may affect optional features and should be monitored.
 
-\section{Verification Checklist}
-\begin{enumerate}
-    \item Open the public page in a modern browser.
-    \item Register a test owner and driver.
-    \item Approve test accounts using the super-admin flow.
-    \item Confirm login redirects to the correct role.
-    \item Register a rickshaw and assign an approved driver.
-    \item Test GPS sharing with browser permission.
-    \item Check admin summaries, search, complaints, and fleet actions.
-    \item Use only the SSLCommerz sandbox with test data.
-\end{enumerate}
+\section{Future Enhancements}
+\subsection{Complete Trip Management}
+Implement a complete trip lifecycle with authorized creation, status changes, fare recording, and payment reconciliation.
+
+\subsection{Automated Testing}
+Add frontend unit tests, backend API tests, role-boundary checks, and end-to-end owner, driver, and administrator workflows.
+
+\subsection{Location History and Consent}
+Define retention controls and, where justified, add an auditable location history with clear driver consent and access logs.
+
+\subsection{Maintenance Management}
+Add maintenance records, service reminders, and vehicle condition history.
+
+\subsection{Fleet Analytics}
+Provide carefully defined reports for fleet status, activity, income, and service needs, based on verified records.
+
+\subsection{Performance and Scalability}
+Measure representative workloads, add pagination and query monitoring, and use route-level code splitting to improve delivery.
+
+\subsection{Privacy and Security Review}
+Review encryption key management, data retention, access logging, account recovery, and deployment secrets before production.
+
+\subsection{Mobile Experience}
+Test the responsive interface on common devices and consider a dedicated mobile application only if pilot feedback supports it.
+
+\subsection{Operational Readiness}
+Prepare training, support, incident response, backup, recovery, and data-correction procedures with pilot participants.
+
+\subsection{Authority and Lost-Vehicle Coordination}
+Define a lawful process for handling lost-rickshaw reports and any coordination with local authorities. The application itself is not an enforcement service.
+
+\subsection{Commercial Pilot and Measurement}
+The configured subscription gives a simple example: 30 billable rickshaws would cost BDT 3,000 per month at BDT 100 each; 100 would cost BDT 10,000, before discounts and payment costs. These are arithmetic examples, not revenue forecasts.
+
+A pilot may set targets such as reducing routine vehicle-record lookup time by 70 percent, duplicate searches by 50 percent, or manual status calls by 60 percent. These are proposed targets only, not measured outcomes. A real pilot should record a baseline and compare it with results before using any percentage in marketing.
+
+\section{Conclusion}
+The Rickshaw Traffic Management and Tracking System brings owner, driver, and administrator workflows into a single web application. It implements account approval, role-based dashboards, vehicle registration and assignment, consent-based GPS reporting, complaints and administrative review, and optional owner subscriptions. The implementation is supported by a modern web stack and verified build and API health checks.
+
+The project is a useful academic demonstrator and a starting point for a supervised pilot. Real-world value, performance, and commercial impact remain to be established through field measurements, broader testing, privacy procedures, and operational feedback.
 
 \section{Summary}
-The interface provides clear public and role-specific views. Deployment requires the frontend and backend origins, PostgreSQL, HTTPS, and correct environment variables.
+The project demonstrates a role-based approach to rickshaw fleet records and location reporting. Its next phase should focus on automated tests, privacy and operational readiness, complete trip workflows, and a measured pilot before making production or marketing claims.

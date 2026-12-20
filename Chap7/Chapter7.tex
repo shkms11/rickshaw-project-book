@@ -1,47 +1,124 @@
-\chapter{System Implementation}
+\chapter{Implementation}
 
 \section{Introduction}
-This chapter describes how the frontend, backend, authentication, GPS, payment, and AI modules were implemented in the verified project repositories.
+This chapter documents the implemented development environments, technologies, application modules, user interfaces, code examples, and available verification results.
 
-\section{Frontend}
-The frontend repository implements a Vite application with React 19 and TypeScript. Hash routing supports deployment on GitHub Pages. A public home page contains language selection and owner or driver registration/login forms.
+\subsection{Frontend Development Environment}
+The frontend is a React 19 and TypeScript application built with Vite. React Router manages navigation, Redux Toolkit supports shared state, and Leaflet provides map views. Hash routing supports the configured GitHub Pages deployment.
 
-The role dashboards include:
-\begin{itemize}
-    \item owner fleet registration, status, assignment, income, subscription, GPS map, and issue report;
-    \item driver profile, GPS sharing, activity entry, wellbeing, and issue reporting;
-    \item admin summary cards, account approval, fleet controls, congestion report, complaints, search, announcements, profile, and map.
-\end{itemize}
+\subsection{Backend Development Environment}
+The backend is a Node.js and TypeScript application using Express 5. Feature routers and middleware handle authentication, role checks, validation, and API responses. Prisma provides typed access to PostgreSQL.
 
-\section{Backend}
-The Express application mounts feature routers under \texttt{/api}. Authentication uses \texttt{/api/auth/register} and \texttt{/api/auth/login}. Protected feature routes verify a Bearer JWT and role.
+\subsection{Database Environment}
+PostgreSQL stores user and fleet records. Prisma schema definitions and migrations describe the relational structure. Deployment connection strings are supplied through backend environment configuration rather than committed source files.
 
-Major backend endpoints include:
-\begin{itemize}
-    \item \texttt{/api/profile} for profile information;
-    \item \texttt{/api/rickshaws} for owner fleet operations;
-    \item \texttt{/api/drivers} for driver profile, activity, status, and GPS;
-    \item \texttt{/api/admin} for dashboard counts, approvals, search, announcements, and managed accounts;
-    \item \texttt{/api/fleet-actions} for lost-rickshaw and removal requests;
-    \item \texttt{/api/complaints} for complaint submission and review;
-    \item \texttt{/api/subscriptions} for trial, plan price, checkout, and callbacks;
-    \item \texttt{/api/ai/chat} for the assistant.
-\end{itemize}
+\section{Programming Languages and Technologies Used}
+\subsection{TypeScript}
+TypeScript is used in both application repositories to make request, response, and frontend data structures explicit.
 
-\section{Authentication}
-The registration API creates PENDING driver or owner accounts. Login compares bcrypt passwords and issues a one-day JWT containing user ID and role. Restricted, pending, and rejected accounts do not receive normal access.
+\subsection{React and Vite}
+React builds the component-based interface; Vite provides development and production builds.
 
-\section{GPS Implementation}
-The driver sends latitude, longitude, and optional accuracy. Zod validates the ranges. Prisma upserts one \texttt{DriverLocation} per driver. The location source starts as LIVE and changes to LAST\_KNOWN when sharing stops. The API marks points live only when they are less than two minutes old.
+\subsection{Express and Prisma}
+Express exposes the HTTP API. Prisma validates model operations and connects the service to PostgreSQL.
 
-\section{Payments}
-Owner subscriptions use SSLCommerz. The default sandbox store is \texttt{testbox}, but real credentials are kept in backend environment variables. Checkout is optional and does not block fleet features. A callback verifies the result before a payment and \texttt{paidUntil} date are updated.
+\subsection{PostgreSQL}
+PostgreSQL stores accounts, profiles, rickshaws, locations, trips, payments, complaints, subscriptions, and other administrative data.
 
-\section{AI Assistant}
-The assistant works on the public page and with optional authentication. It can return built-in answers and role-scoped summaries. Groq is optional. Sensitive user data is sent to Groq only in authorized contexts and only when the backend provider key is configured.
+\subsection{JWT and bcrypt}
+JWT provides bearer authentication for protected requests. bcrypt hashes passwords before storage.
 
-\section{Build and Deployment}
-The frontend repository's production build completed successfully. The backend repository's TypeScript build completed with Prisma generation using a temporary non-secret database URL. The backend health endpoint returned HTTP 200. Frontend and backend deployment settings must use matching public origins and HTTPS for browser GPS.
+\subsection{Leaflet and Browser Geolocation}
+Leaflet displays reported coordinates. The browser geolocation API is used only after the driver grants permission.
+
+\subsection{SSLCommerz and AI Provider}
+SSLCommerz supports optional subscription checkout. The AI assistant can use built-in responses and an optional configured provider; neither integration is required for basic fleet use.
+
+\subsection{Git and GitHub}
+Separate repositories maintain the frontend and backend source. Git and GitHub support version control and deployment workflows.
+
+\section{System Modules}
+\subsection{Authentication Module}
+Registration, login, account approval state, token issuance, and protected route middleware control user access.
+
+\subsection{Administrator Module}
+Administrative tools include approvals, account scope, dashboard counts, search, complaints, fleet actions, notices, and announcements.
+
+\subsection{Owner Module}
+Owner features cover rickshaw registration, driver assignment, fleet status, income information, subscription details, and authorized map views.
+
+\subsection{Driver Module}
+Driver features include assigned-vehicle information, profile details, activity updates, GPS controls, and report submission.
+
+\subsection{Fleet and Location Modules}
+The rickshaw module checks ownership and assignment constraints. The location module validates coordinates and stores one latest point per driver.
+
+\subsection{Reporting and Subscription Modules}
+Complaint and fleet-action routes record user reports for administrative review. The subscription module exposes trial and price details and handles optional verified payment callbacks.
+
+\section{User Interface Design}
+\subsection{Login Interface}
+The public page provides owner and driver registration and login. Approved users are routed to their role dashboard. Screenshots of the public and role-specific interfaces are included in Appendix B.
+
+\subsection{Admin Dashboard}
+Administrators can view summaries, search permitted records, review complaints and fleet actions, and manage announcements. Account approval is available to the super administrator.
+
+\subsection{Owner Dashboard}
+The owner interface supports rickshaw records, driver assignment, income information, subscription status, issue reports, and fleet locations.
+
+\subsection{Driver Dashboard}
+The driver interface shows assigned-vehicle information, GPS controls, activity entry, wellbeing reminders, and issue reporting.
+
+\subsection{Fleet Map and AI Assistant}
+Authorized maps display available driver locations with their freshness status. The assistant can provide general help and role-scoped summaries.
+
+\section{Code Implementation}
+\subsection{Account Registration and Authentication}
+The backend creates pending owner or driver accounts and checks password and approval state before issuing a JWT. The selected authentication excerpt is included in Appendix A.
+
+\subsection{Role Authorization}
+JWT middleware, role checks, and scoped administrator rules protect API operations. Appendix A includes the relevant authorization code.
+
+\subsection{GPS Location Storage}
+The location controller validates coordinates, upserts the driver's latest point, and preserves a stopped point as last known. The code excerpt is provided in Appendix A.
+
+\subsection{Rickshaw Registration and Assignment}
+The rickshaw controller checks the owner's relationship to the vehicle and applies assignment constraints before saving changes. The implementation excerpt is in Appendix A.
+
+\subsection{Frontend Role Routing}
+The frontend uses role-specific routes for the administrator, owner, and driver dashboards. Appendix A contains a route excerpt.
+
+\section{Testing and Results}
+\subsection{Testing Strategy}
+Verification covers production builds, health checks, and functional cases for authentication, role permissions, fleet operations, location sharing, reports, and optional checkout.
+
+\subsection{Test Cases}
+\begin{table}[htbp]
+\centering
+\caption{Functional test cases for a deployment or test environment}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|p{1.4cm}|p{3.4cm}|p{5.5cm}|p{4.4cm}|}
+\hline
+\textbf{ID} & \textbf{Objective} & \textbf{Procedure} & \textbf{Expected result} \\ \hline
+TC-01 & Registration & Register an owner or driver & Pending account is created. \\ \hline
+TC-02 & Approval gate & Attempt login while pending & Account does not receive normal access. \\ \hline
+TC-03 & Role access & Sign in with each approved role & User reaches the permitted dashboard. \\ \hline
+TC-04 & Fleet ownership & Attempt to change another owner's rickshaw & API rejects unauthorized change. \\ \hline
+TC-05 & GPS validation & Send permitted and out-of-range coordinates & Valid point is stored; invalid point is rejected. \\ \hline
+TC-06 & GPS freshness & Review a point older than two minutes & Point is not shown as live. \\ \hline
+TC-07 & Complaint review & Submit and resolve a complaint & Status updates for an authorized administrator. \\ \hline
+TC-08 & Subscription & Use checkout with and without gateway configuration & Trial and price are available; payment status is verified. \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Test Results}
+The frontend production build completed successfully. The backend TypeScript build completed after Prisma generation using a temporary, non-secret database URL. The backend health endpoint returned HTTP 200. No frontend Vitest test files were present, so the functional cases above are recommended checks rather than reported automated test passes.
+
+\subsection{Performance Evaluation}
+The Vite build reported a bundle-size warning, and no controlled load test has established production response-time limits. Route-level code splitting, database query monitoring, pagination, and pilot measurements are appropriate next steps.
+
+\subsection{Discussion}
+Build and health checks show that the application can be compiled and that the deployed API responds. They do not establish end-to-end reliability, security under attack, or performance at scale. Automated tests, lint cleanup, and a supervised pilot are needed for a fuller evaluation.
 
 \section{Summary}
-The implementation combines account approval, fleet management, live location reports, complaints, owner plans, and an AI assistant behind a role-protected Express API.
+This chapter described the verified stack, role modules, screenshots, selected code, and available test evidence. The production builds and health endpoint were verified, while broader functional automation and performance testing remain incomplete.

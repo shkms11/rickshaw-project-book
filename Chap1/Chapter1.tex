@@ -1,59 +1,41 @@
 \chapter{Introduction}
 
 \section{Introduction}
-This chapter presents the background, problem, aim, objectives, scope, methodology, and organization of the Rickshaw Traffic Management and Tracking System.
-
-\section{Background of the Study}
-Rickshaws are an everyday transport service in many Bangladeshi cities and towns. A large number of vehicles, owners, and drivers make it difficult to keep vehicle records, contact information, assignments, and location information organized by hand. Notebook-based records can be slow to search, easy to duplicate, and difficult to update.
-
-The \textbf{Rickshaw Traffic Management and Tracking System} brings these important activities into one web application. Owners can register rickshaws and assign approved drivers. Drivers can update their status and share GPS positions. Administrators can approve accounts, review complaints and fleet actions, search records, view a fleet map, manage announcements, and monitor system activity.
-
-The project has a React, TypeScript, and Vite frontend and an Express.js, PostgreSQL, and Prisma backend. It uses JWT authentication, role-based route protection, Leaflet mapping, and optional SSLCommerz payments. The system is also available in English and Bangla.
+This chapter introduces the Rickshaw Traffic Management and Tracking System, the operational problem it addresses, its objectives and scope, and the approach used to develop it.
 
 \section{Problem Statement}
-Without a central system, owners may struggle to find the latest assignment or vehicle status. Drivers may not have a simple place to report activity or share location. Administrators may need to review separate records for users, vehicles, trips, complaints, and payments. Manual communication also makes it harder to know whether a reported location is recent.
+Rickshaw owners, drivers, and administrators often coordinate vehicle assignments, status updates, complaints, and location information through separate notebooks, calls, and messages. That makes it harder to find a current vehicle record, confirm who is responsible for a rickshaw, and distinguish a recent location from an old one.
 
-The project addresses these problems by placing authorized information in one system and displaying clear role-specific dashboards.
+The project addresses this coordination problem with a role-based web application. Owners manage their fleet, drivers share location when they choose to do so, and administrators review accounts and operational records. The system organizes these activities but is not an official vehicle-registration, policing, or city traffic-control service.
 
-\section{Aim and Objectives}
-The aim of this project is to develop a practical web platform for managing rickshaw operations and tracking authorized driver locations.
-
+\section{Objectives of the Project}
+The main objective is to develop a practical web platform for managing rickshaw operations and displaying authorized driver locations. The specific objectives are:
 \begin{itemize}
-    \item To allow owner and driver registration with administrator approval.
-    \item To separate access for owners, drivers, and administrators.
-    \item To let owners register rickshaws and assign approved drivers.
-    \item To show owner and administrator fleet information and live maps.
-    \item To let drivers share GPS positions while their dashboard is open.
-    \item To support complaints, lost-rickshaw reports, removal requests, announcements, and congestion reports.
-    \item To provide profile, rental-income, trip-area, and activity information.
-    \item To offer an optional owner subscription paid through SSLCommerz sandbox or live checkout.
-    \item To protect data with JWT authentication, role checks, encrypted NID storage, account restrictions, and scoped admin access.
+    \item Provide registration and approval workflows for owners and drivers.
+    \item Separate access for owners, drivers, and administrators.
+    \item Let owners register rickshaws and assign approved drivers.
+    \item Allow drivers to share GPS positions and record daily activity.
+    \item Provide fleet maps and operational summaries to authorized users.
+    \item Support complaints, lost-rickshaw reports, removal requests, and announcements.
+    \item Protect accounts and personal information through authentication and access controls.
+    \item Offer an optional owner subscription and an AI-assisted help interface.
 \end{itemize}
 
 \section{Scope of the Project}
-The platform covers account registration and approval, profile management, rickshaw creation and assignment, vehicle status, driver status, GPS location sharing, fleet maps, complaints, fleet actions, announcements, administrative search, daily activity, rental income, owner subscriptions, and an AI assistant.
+The system covers account registration and approval, profile management, rickshaw records and assignments, driver status, browser-based GPS sharing, fleet maps, complaints, fleet actions, announcements, administrative search, rental-income information, owner subscriptions, and an AI assistant.
 
-The project does not turn a GPS report or dashboard into an official police, legal, or city-registration system. Live GPS reports remain dependent on browser permission and HTTPS, and any official use would require a formal authority and agreed operating rules.
+The GPS feature requires browser permission and a secure connection in production. Location reports are treated as live for no more than two minutes; older points are not represented as current. Payment checkout depends on SSLCommerz configuration. The application does not replace official registration processes or guarantee the accuracy of user-submitted records.
+
+\section{Significance of the Study}
+The project brings owner, driver, and administrative tasks into one searchable application. The demonstration seed contains 9 users, including 2 owners and 3 drivers, along with 4 rickshaws, 4 trips, 3 payments, 3 complaints, and 2 fictional GPS locations. These are sample records for demonstrating the software, not statistics about the real rickshaw population.
+
+The implemented subscription setting is BDT 100 per non-inactive rickshaw per month, with a seven-day trial. This gives a concrete basis for discussing a small fleet pilot. Any claim that the system reduces lookup time, calls, or operating costs must be measured during a real deployment; no such percentage improvement has yet been established.
 
 \section{Methodology}
-The project was developed in separate frontend and backend repositories. The development process included requirements analysis, database design, API design, role-protection middleware, dashboard development, GPS integration, payment integration, AI-assisted features, testing, deployment, and documentation.
+Development was organized around requirements analysis, data and API design, implementation of the frontend and backend, integration of role controls and GPS, and verification of the available builds and service endpoints. The frontend and backend are maintained in separate repositories. Iterative development made it possible to review the owner, driver, and administrator workflows as they were implemented.
 
-\section{Verified Project Data}
-The demo database seed creates:
-\begin{itemize}
-    \item 9 users;
-    \item 2 owners;
-    \item 3 drivers;
-    \item 4 rickshaws;
-    \item 4 trips;
-    \item 3 payments;
-    \item 3 complaints;
-    \item 2 demo GPS locations.
-\end{itemize}
-These values describe the demo dataset; they are not estimates of Bangladesh's total rickshaw population.
-
-\section{Report Organization}
-The report has thirteen chapters covering project background, related concepts, requirements and data flow, system design, architecture and database design, algorithms, implementation, interfaces, testing, security, limitations, business scope, and conclusion.
+\section{Project Outline}
+This project book contains eight chapters. Chapter I introduces the project. Chapter II reviews related concepts and existing processes. Chapter III presents the proposed system and its capabilities. Chapter IV defines user, functional, non-functional, feasibility, and resource requirements. Chapter V explains the development and validation methodology. Chapter VI presents the architecture, data flows, workflows, and database design. Chapter VII documents implementation, interfaces, code, and test results. Chapter VIII summarizes achievements, limitations, future improvements, and the conclusion.
 
 \section{Summary}
-This chapter explained the need for the system, its role-based aims, the areas it covers, and the development approach.
+This chapter introduced the project's operational purpose, objectives, boundaries, and development approach. It also distinguished the demonstration data and proposed commercial value from results that would require real-world measurement.

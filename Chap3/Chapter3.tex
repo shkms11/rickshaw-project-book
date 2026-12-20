@@ -1,125 +1,29 @@
-\chapter{Requirements and Data Flow}
+\chapter{Proposed System}
 
 \section{Introduction}
-This chapter describes what the system must do and how information moves between users, the API, and PostgreSQL.
+The proposed system is a web application that connects rickshaw owners, drivers, and administrators through shared records and role-specific tools. It combines fleet management, optional GPS reporting, administrative review, and subscription support.
 
-\section{Functional Requirements}
+\section{Role-Based System Capabilities}
 \begin{itemize}
-    \item Public registration must accept a DRIVER or OWNER role and create a PENDING account.
-    \item Login must return a one-day JWT only for an approved account.
-    \item Owners must register rickshaws and assign approved drivers to their own fleet.
-    \item Drivers must view their profile, share GPS locations, stop sharing, and record daily activity.
-    \item Administrators must view live counts and search controlled data.
-    \item A super administrator must approve accounts and create scoped administrator accounts.
-    \item Scoped administrators must work only for assigned owners unless they have explicitly granted platform-wide access.
-    \item Owners and drivers must submit lost-rickshaw or removal reports.
-    \item Authorized users must submit complaints and administrators must change complaint status.
-    \item Administrators must publish role-targeted announcements and edit notice-board items.
-    \item Owners must view rental income and optional subscription status.
-    \item The AI assistant must answer general and authorized role-scoped questions.
+    \item \textbf{Owner:} registers rickshaws, assigns approved drivers, reviews fleet status and rental-income information, views authorized locations, submits reports, and manages subscription details.
+    \item \textbf{Driver:} views a profile and assigned rickshaw, records daily activity, chooses whether to share browser GPS, and submits issues.
+    \item \textbf{Administrator:} reviews complaints and fleet actions, searches authorized records, publishes announcements, and monitors operational summaries.
+    \item \textbf{Super administrator:} has platform-wide administration privileges, including account approval and the ability to configure scoped administrator access.
 \end{itemize}
+The database also recognizes the elevated \texttt{SUPER\_ADMIN} role; it is an administrative permission level rather than a fourth public registration role.
 
-\section{Non-Functional Requirements}
-\begin{table}[htbp]
-\centering
-\caption{Non-Functional Requirements}
-\begin{tabular}{|p{3cm}|p{9.5cm}|}
-\hline
-\textbf{Quality} & \textbf{Requirement} \\ \hline
-Usability & English and Bangla text, clear labels, responsive dashboards, and simple navigation. \\ \hline
-Security & Password hashing, JWT verification, role checks, account restrictions, and scoped admin access. \\ \hline
-Privacy & NID encryption and restricted visibility for location and owner-assigned records. \\ \hline
-Reliability & Invalid coordinates and unavailable services must produce clear API responses. \\ \hline
-Performance & Fleet and admin searches are limited by the backend, and locations are limited to recent lists. \\ \hline
-Maintainability & Feature folders separate auth, admin, driver, rickshaw, subscription, AI, profile, and complaint logic. \\ \hline
-\end{tabular}
-\end{table}
+\section{GPS-Assisted Fleet Location and Tracking Framework}
+When a driver signs in and grants browser location permission, the frontend sends coordinates and optional accuracy data to the backend. The backend validates the coordinate range and stores the latest point for that driver. A point is labelled live only within the two-minute freshness window. When sharing stops, the final point is retained as last known rather than presented as a current position.
 
-\section{Context-Level DFD}
-\begin{figure}[htbp]
-\centering
-\resizebox{0.92\textwidth}{!}{
-\begin{tikzpicture}[node distance=3.2cm, >=stealth]
-\node (owner) [io] {Owner};
-\node (driver) [io, below of=owner, yshift=-1.4cm] {Driver};
-\node (admin) [io, above of=owner, yshift=1.4cm] {Admin / Super Admin};
-\node (system) [process, right of=owner, xshift=4.2cm, minimum width=4cm, minimum height=2cm] {Rickshaw Management and Tracking System};
-\node (db) [io, right of=system, xshift=4.4cm] {PostgreSQL};
-\node (ssl) [io, below of=system, yshift=-2.6cm] {SSLCommerz};
-\draw [arrow] (owner) -- node[above]{Registration, fleet, billing} (system);
-\draw [arrow] (system) -- node[below]{Fleet, income, status} (owner);
-\draw [arrow] (driver) -- node[above]{Profile, GPS, activity} (system);
-\draw [arrow] (system) -- node[below]{Assignment, reports, map} (driver);
-\draw [arrow] (admin) -- node[above]{Approval, search, actions} (system);
-\draw [arrow] (system) -- node[below]{Counts, records, alerts} (admin);
-\draw [arrow] (system) -- node[above]{Store and retrieve} (db);
-\draw [arrow] (db) -- node[below]{Query results} (system);
-\draw [arrow] (system) -- node[right]{Checkout request} (ssl);
-\draw [arrow] (ssl) -- node[left]{Payment callback} (system);
-\end{tikzpicture}}
-\caption{Context-level DFD}
-\label{fig:dfd_context}
-\end{figure}
+Owners and administrators can use authorized map views to review reported fleet positions. The system records browser-reported coordinates; it does not use a dedicated tracking device and cannot guarantee continuous reporting when the dashboard is closed, permission is denied, or connectivity is unavailable.
 
-\section{Level-1 DFD}
-\begin{figure}[htbp]
-\centering
-\resizebox{0.96\textwidth}{!}{
-\begin{tikzpicture}[node distance=2.8cm, >=stealth]
-\node (user) [io] {Users};
-\node (auth) [process, right of=user, xshift=2.2cm] {1.0 Account and Approval};
-\node (fleet) [process, right of=auth, xshift=3.2cm] {2.0 Fleet Management};
-\node (gps) [process, below of=fleet, yshift=-1.2cm] {3.0 GPS and Mapping};
-\node (admin) [process, left of=gps, xshift=-3.2cm] {4.0 Administration};
-\node (billing) [process, below of=gps, yshift=-1.2cm] {5.0 Owner Subscription};
-\node (data) [io, right of=fleet, xshift=3.3cm] {PostgreSQL};
-\node (gateway) [io, right of=billing, xshift=3.3cm] {SSLCommerz};
-\draw [arrow] (user) -- node[above]{Register/login} (auth);
-\draw [arrow] (auth) -- node[above]{Approved identity} (fleet);
-\draw [arrow] (fleet) -- node[right]{Vehicle assignment} (gps);
-\draw [arrow] (gps) -- node[above]{Locations and counts} (admin);
-\draw [arrow] (admin) -- node[left]{Approvals and actions} (auth);
-\draw [arrow] (billing) -- node[below]{Checkout and callback} (gateway);
-\draw [arrow] (gateway) -- node[above]{Payment result} (billing);
-\draw [arrow] (fleet) -- node[above]{Fleet records} (data);
-\draw [arrow] (gps) -- node[right]{GPS records} (data);
-\draw [arrow] (admin) -- node[below]{Search and reports} (data);
-\draw [arrow] (billing) -- node[above]{Plan status} (data);
-\draw [arrow] (data) -- node[right]{Stored data} (fleet);
-\draw [arrow] (data) -- node[right]{Stored data} (gps);
-\end{tikzpicture}}
-\caption{Level-1 DFD for the main processes}
-\label{fig:dfd_level1}
-\end{figure}
+\section{Rickshaw Fleet Operations, Activity, and Reporting}
+Owners can add rickshaw records and assign approved drivers. The backend applies ownership and assignment checks before accepting changes. Drivers can update activity and status. Users can submit complaints, lost-rickshaw reports, and removal requests, while administrators can review and update relevant records.
 
-\section{Main Use Cases}
-\begin{table}[htbp]
-\centering
-\caption{Principal Use Cases}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{|p{3cm}|p{3cm}|p{4.5cm}|p{5.5cm}|}
-\hline
-\textbf{Use Case} & \textbf{Actor} & \textbf{Precondition} & \textbf{Result} \\ \hline
-Register account & Owner or driver & Public registration form is available & PENDING account and role profile are created \\ \hline
-Approve account & Super administrator & Pending account exists & Approved or rejected status is saved \\ \hline
-Manage rickshaw & Owner & Owner is approved and logged in & Vehicle is added, assigned, or updated \\ \hline
-Share GPS & Driver & Browser location permission is granted & Latest LIVE point is stored for up to two minutes \\ \hline
-Review dashboard & Administrator & Admin is authenticated & Fleet counts, search results, complaints, and actions are available \\ \hline
-Pay owner plan & Owner & SSLCommerz credentials and at least one billable rickshaw exist & Hosted checkout and server-validated payment status are provided \\ \hline
-\end{tabular}}
-\end{table}
+The application includes trip-related data in its database and demonstration seed, but the current backend does not expose a complete trip-creation workflow. The report therefore describes trip records only where the implemented schema and demo data support them.
 
-\section{Business Rules}
-\begin{enumerate}
-    \item Public owner and driver accounts begin in PENDING approval.
-    \item Login requires APPROVED status and valid credentials.
-    \item Scoped admins see or change only their assigned owner unless platform-wide access is granted.
-    \item A rickshaw belongs to one owner and may have one assigned driver.
-    \item GPS sharing stores one latest point per driver.
-    \item Reports older than two minutes are not presented as live.
-    \item An owner plan costs BDT 100 per non-inactive rickshaw each month.
-    \item A new owner subscription begins with a seven-day trial.
-\end{enumerate}
+\section{Extended Administrative and Subscription Modules}
+Administrative tools include account approval, scoped account access, search, announcements, notice-board updates, complaint review, fleet actions, and dashboard summaries. Owners receive a seven-day subscription trial; the configured monthly rate is BDT 100 per non-inactive rickshaw. SSLCommerz checkout is optional and requires deployment credentials. The AI assistant provides general help and role-scoped summaries, with an optional external provider.
 
 \section{Summary}
-The system uses central data flow for account approval, fleet management, GPS locations, administration, and subscription billing.
+The proposed system assigns clear responsibilities to owners, drivers, and administrators. Its central features are fleet records, consent-based GPS reporting, administrative review, and optional subscription and assistant services, all subject to the implementation and deployment limits described in this report.

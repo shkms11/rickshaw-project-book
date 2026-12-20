@@ -1,75 +1,34 @@
-\chapter{System Architecture and Data Design}
+\chapter{Methodology}
 
 \section{Introduction}
-This chapter explains the separated frontend and backend architecture, the PostgreSQL data model, and the relationships that support fleet and location management.
+This chapter describes the development model and practical methods used to build the Rickshaw Traffic Management and Tracking System. It covers the web application layers, authentication and access control, location and subscription workflows, and validation.
 
-\section{Architecture}
-The frontend sends HTTP requests to the Express API. Middleware verifies JWTs and role permissions. Controllers validate input and call Prisma. Prisma reads or writes PostgreSQL records. Some callbacks and external AI or payment services are optional integrations.
+\section{Software Development Lifecycle (SDLC) Model}
+The project followed an iterative development approach. Requirements were grouped around owner, driver, and administrator tasks; the data model and API contracts were developed alongside the interfaces; and integration was checked as the features became available. The process included:
+\begin{enumerate}
+    \item Identify user roles, operational tasks, and project boundaries.
+    \item Design relational models, API routes, and access rules.
+    \item Implement the React frontend and Express backend in separate repositories.
+    \item Integrate PostgreSQL through Prisma, browser GPS, and optional external services.
+    \item Build and review the main user workflows and deployment endpoints.
+    \item Document unverified or incomplete areas for future testing.
+\end{enumerate}
+This is an iterative engineering approach, not a claim that a formal Agile certification or a fixed sprint framework was followed.
 
-\begin{figure}[htbp]
-\centering
-\resizebox{0.92\textwidth}{!}{
-\begin{tikzpicture}[node distance=3cm, >=stealth]
-\node (ui) [process] {React Frontend};
-\node (api) [process, right of=ui, xshift=3.5cm] {Express API};
-\node (prisma) [process, right of=api, xshift=3.5cm] {Prisma};
-\node (db) [io, right of=prisma, xshift=3.2cm] {PostgreSQL};
-\node (ssl) [io, below of=api, yshift=-1.4cm] {SSLCommerz};
-\node (groq) [io, above of=api, yshift=1.4cm] {Groq AI};
-\draw [arrow] (ui) -- node[above]{HTTP / JSON} (api);
-\draw [arrow] (api) -- node[above]{Requests} (prisma);
-\draw [arrow] (prisma) -- node[above]{SQL queries} (db);
-\draw [arrow] (db) -- node[below]{Records} (prisma);
-\draw [arrow] (prisma) -- node[below]{Responses} (api);
-\draw [arrow] (api) -- node[below]{Redirect / callback} (ui);
-\draw [arrow] (api) -- node[right]{Checkout} (ssl);
-\draw [arrow] (ssl) -- node[left]{Callback} (api);
-\draw [arrow] (api) -- node[right]{Optional chat context} (groq);
-\draw [arrow] (groq) -- node[left]{Optional answer} (api);
-\end{tikzpicture}}
-\caption{Logical system architecture}
-\label{fig:architecture}
-\end{figure}
+\section{Layered System Architecture and Security Methodology}
+The user interface communicates with the Express API using HTTP and JSON. API middleware authenticates protected requests and checks permissions. Controllers validate input and use Prisma for database operations. PostgreSQL stores the application records. Optional payment and AI integrations are called from the backend so that private credentials are not placed in the browser.
 
-\section{Frontend}
-The frontend repository uses React 19, TypeScript, Vite, React Router 7, Redux Toolkit, Leaflet, Recharts, and Radix/Base UI components. Hash routing is used for GitHub Pages deployment. Role guards limit the admin, owner, and driver pages.
+\subsection{Authentication and Role-Based Access Control (RBAC)}
+Public registration is limited to owners and drivers and creates a pending account. The login flow checks credentials and approval state before returning a one-day JWT. Protected routes verify the bearer token and role. Record-level rules additionally limit owner actions to their own fleet and scoped administrators to their assigned owners. Observer administrators are read-only where configured. The elevated super-administrator role performs platform-wide approval and delegated account management.
 
-\section{Backend}
-The backend repository uses Express 5, TypeScript, Prisma 6, PostgreSQL, JWT, bcrypt, Zod, Helmet, and CORS. Route modules are separated by authentication, profile, driver, rickshaw, admin, complaint, fleet action, subscription, announcement, notice board, income, and AI features.
+\section{GPS Location and Fleet Management Workflow}
+Location sharing is initiated from the signed-in driver dashboard. The browser requests permission and reports latitude, longitude, and optional accuracy. The server validates the values and stores one latest location per driver. The interface treats a point as live for a maximum of two minutes and retains a stopped point as last known. Owner fleet operations similarly validate ownership and driver approval before changing an assignment.
 
-\section{Database Design}
-\begin{table}[htbp]
-\centering
-\caption{Major Database Models}
-\begin{tabular}{|p{3cm}|p{9.5cm}|}
-\hline
-\textbf{Model} & \textbf{Purpose} \\ \hline
-User & Identity, role, password, approval state, restriction state. \\ \hline
-Owner & Owner profile and fleet. \\ \hline
-Driver & Driver profile, license, status, and location. \\ \hline
-UserProfile & Bangladesh address and encrypted NID details. \\ \hline
-Rickshaw & Plate number, model, status, owner, and optional driver. \\ \hline
-DriverLocation & Latest latitude, longitude, accuracy, source, and update time. \\ \hline
-Trip & Passenger, optional driver and rickshaw, pickup, drop-off, fare, and status. \\ \hline
-Payment & Trip fare payment. \\ \hline
-Complaint & Submitted complaint and resolution status. \\ \hline
-OwnerSubscription & Seven-day trial and paid-until date. \\ \hline
-FleetAction & Lost-rickshaw and removal requests. \\ \hline
-\end{tabular}
-\end{table}
+\section{Payment, Assistant, and Subscription Methodology}
+An owner receives a seven-day trial. The monthly amount is calculated from the count of non-inactive rickshaws at BDT 100 each. SSLCommerz checkout is enabled only when the backend has the required configuration; the server validates the payment result before updating subscription records. The AI assistant provides built-in responses and can use an optional provider when configured. External calls remain on the backend, where access and available context can be controlled.
 
-\section{Key Relationships}
-\begin{itemize}
-    \item Each User may have one Owner or Driver profile.
-    \item An Owner may have many Rickshaw records.
-    \item A Rickshaw belongs to an Owner and may have one assigned Driver.
-    \item A Driver has one latest DriverLocation record.
-    \item A Trip may reference a passenger, driver, and rickshaw.
-    \item A FleetAction belongs to a rickshaw and a reporting user.
-\end{itemize}
-
-\section{Data Integrity}
-Prisma migrations track PostgreSQL changes. Unique constraints protect user phones, emails, license numbers, rickshaw plates, and location-driver pairs where appropriate. Foreign keys preserve relationships. One rickshaw can have only one \texttt{driverId}, and one latest location is stored per driver.
+\section{Validation and Testing Methodology}
+Validation combines frontend and backend builds, health checks, code review, and workflow-oriented test cases. The frontend production build and backend TypeScript build were verified; the backend health endpoint returned HTTP 200. No frontend Vitest suite was present, and lint findings remain. Functional, permission-boundary, GPS, payment, and usability cases are documented in Chapter VII; they must not be interpreted as executed tests unless results are explicitly recorded.
 
 \section{Summary}
-The architecture separates the interface, API, validation, database access, payments, and optional AI. Prisma and PostgreSQL provide controlled relational records.
+The project used iterative implementation across a separated frontend, API, and relational database. Authentication, role checks, GPS freshness, and server-validated payment callbacks shape the core workflows. Build verification is available, while broader automated and field testing remains future work.
