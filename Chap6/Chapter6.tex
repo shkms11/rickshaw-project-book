@@ -19,7 +19,7 @@ PostgreSQL stores user identities and roles, owner and driver profiles, rickshaw
 The backend may communicate with SSLCommerz for subscription checkout and with an AI provider for assistant replies. Both integrations are optional and depend on backend environment configuration. A browser reports GPS through its location API; it is not an external server-side tracking provider.
 
 \subsection{System Architecture Workflow}
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=stealth, font=\normalsize]
 \node (user) [io, text width=2.5cm, minimum width=2.7cm] at (-5.1,0) {Owner / Driver / Admin};
@@ -37,14 +37,13 @@ The backend may communicate with SSLCommerz for subscription checkout and with a
 \caption{High-level Rickshaw system architecture}
 \label{fig:system_architecture}
 \end{figure}
-\clearpage
 
 \section{Data Flow Diagrams (DFD Level 0 to Level 2)}
 The diagrams below show the system boundary, principal processes, and a more detailed GPS-sharing flow. They describe the implemented information exchange rather than continuous vehicle tracking.
 
 \subsection{DFD Level 0 (Context Diagram)}
 Owners, drivers, and administrators exchange fleet, location, and review information with the system. The two-way arrows represent those exchanges and the system's reads and writes to the database.
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=stealth, font=\normalsize]
 \node (owner) [io, text width=2cm, minimum width=2.2cm] at (-4.7,2.2) {Owner};
@@ -60,11 +59,10 @@ Owners, drivers, and administrators exchange fleet, location, and review informa
 \caption{DFD Level 0: context diagram}
 \label{fig:dfd0}
 \end{figure}
-\clearpage
 
 \subsection{DFD Level 1 (System Decomposition)}
 Account, fleet, GPS, administration, and subscription processes exchange data with users, PostgreSQL, and SSLCommerz. The arrows show the main directions of these requests and stored records.
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
 \resizebox{0.95\textwidth}{!}{%
 \begin{tikzpicture}[>=stealth, font=\normalsize]
@@ -89,10 +87,9 @@ Account, fleet, GPS, administration, and subscription processes exchange data wi
 \caption{DFD Level 1: principal system processes}
 \label{fig:dfd1}
 \end{figure}
-\clearpage
 
 \subsection{DFD Level 2 (GPS Location Sharing)}
-\begin{figure}[p]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=stealth, font=\small]
 \node (driver) [io, text width=2.5cm, minimum width=2.7cm] at (-4.5,2.4) {Driver};
@@ -112,7 +109,6 @@ Account, fleet, GPS, administration, and subscription processes exchange data wi
 \caption{DFD Level 2: driver GPS sharing}
 \label{fig:dfd2_gps}
 \end{figure}
-\clearpage
 
 \section{Use Case Diagram}
 \subsection{Introduction to Actors}
