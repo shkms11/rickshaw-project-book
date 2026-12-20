@@ -21,20 +21,25 @@ The backend may communicate with SSLCommerz for subscription checkout and with a
 \subsection{System Architecture Workflow}
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=stealth, font=\normalsize]
-\node (user) [io, text width=2.5cm, minimum width=2.7cm] at (-5.1,0) {Owner / Driver / Admin};
-\node (web) [process, text width=2.5cm, minimum width=2.7cm] at (-1.7,0) {React Web App};
-\node (api) [process, text width=2.5cm, minimum width=2.7cm] at (1.7,0) {Express API};
-\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (5.1,0) {PostgreSQL};
-\node (pay) [io, text width=2.5cm, minimum width=2.7cm] at (0,-2.5) {SSLCommerz};
-\node (ai) [io, text width=2.5cm, minimum width=2.7cm] at (3.4,-2.5) {Optional AI provider};
-\draw [arrow] (user) -- (web);
-\draw [arrow] (web) -- (api);
-\draw [arrow] (api) -- (db);
-\draw [<->, thick] (api.south west) -- (pay.north east);
-\draw [<->, thick] (api.south east) -- (ai.north west);
+\begin{tikzpicture}[
+  >=stealth,
+  archActor/.style={rectangle, rounded corners=2pt, draw=green!55!black, fill=green!55!black, text=white, text width=3cm, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+  archComponent/.style={rectangle, rounded corners=2pt, draw=green!55!black, fill=green!16, text width=3cm, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small\bfseries},
+  archLabel/.style={font=\scriptsize\bfseries, text=green!45!black, fill=white, inner sep=1pt}
+]
+\node (user) [archActor] at (-5.9,1.1) {Owners, Drivers,\\Administrators};
+\node (web) [archComponent] at (-1.95,1.1) {React Web\\Interface};
+\node (api) [archComponent] at (1.95,1.1) {Express API\\JWT / role controls};
+\node (db) [archActor] at (5.9,1.1) {PostgreSQL\\via Prisma};
+\node (pay) [archComponent] at (-0.05,-2.0) {SSLCommerz\\checkout};
+\node (ai) [archComponent] at (3.95,-2.0) {Optional AI\\Provider (Groq)};
+\draw [->, thick] (user.east) -- node[above, archLabel] {HTTPS} (web.west);
+\draw [->, thick] (web.east) -- node[above, archLabel] {API} (api.west);
+\draw [<->, thick] (api.east) -- node[above, archLabel] {SQL} (db.west);
+\draw [<->, thick] (api.south west) -- node[left, archLabel] {payment} (pay.north east);
+\draw [<->, thick] (api.south east) -- node[right, archLabel] {AI request} (ai.north west);
 \end{tikzpicture}
-\caption{High-level Rickshaw system architecture}
+\caption{Rickshaw system architecture}
 \label{fig:system_architecture}
 \end{figure}
 
@@ -60,22 +65,29 @@ The detailed diagram expands the system into account, administration, fleet, GPS
 \end{figure}
 
 \subsection{DFD Level 2 (GPS Location Sharing)}
+This flow expands GPS process 4.0 from the Level 1 diagram, from the driver's permission request through validation, storage, and freshness filtering for authorized maps.
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=stealth, font=\small]
-\node (driver) [io, text width=2.5cm, minimum width=2.7cm] at (-4.5,2.4) {Driver};
-\node (browser) [process, text width=2.8cm, minimum width=3cm] at (0,2.4) {4.1 Request permission};
-\node (validate) [process, text width=2.8cm, minimum width=3cm] at (0,0) {4.2 Validate coordinates};
-\node (save) [process, text width=2.8cm, minimum width=3cm] at (0,-2.4) {4.3 Save latest point};
-\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-2.4) {DriverLocation};
-\node (view) [process, text width=2.8cm, minimum width=3cm] at (0,-4.8) {4.4 Apply freshness rule};
-\node (owner) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-4.8) {Authorized map};
-\draw [arrow] (driver.east) -- (browser.west);
-\draw [arrow] (browser) -- (validate);
-\draw [arrow] (validate) -- (save);
-\draw [<->, thick] (save.east) -- (db.west);
-\draw [arrow] (db.south) -- (view.east);
-\draw [arrow] (view.east) -- (owner.west);
+\begin{tikzpicture}[
+  >=stealth,
+  gpsActor/.style={rectangle, rounded corners=2pt, draw=green!55!black, fill=green!55!black, text=white, text width=2.3cm, minimum width=2.7cm, minimum height=1cm, align=center, font=\small\bfseries},
+  gpsProcess/.style={ellipse, draw=green!55!black, fill=green!55!black, text=white, text width=2.6cm, minimum width=3cm, minimum height=1.25cm, align=center, font=\small\bfseries},
+  gpsStore/.style={rectangle, draw=green!55!black, fill=green!16, text width=2.8cm, minimum width=3.2cm, minimum height=1cm, align=center, font=\small\bfseries},
+  gpsLabel/.style={font=\scriptsize\bfseries, text=green!45!black, fill=white, inner sep=1pt}
+]
+\node (driver) [gpsActor] at (-4.8,0) {Driver};
+\node (browser) [gpsProcess] at (-0.5,0) {4.1 Request\\permission};
+\node (validate) [gpsProcess] at (-0.5,-2.1) {4.2 Validate\\coordinates};
+\node (save) [gpsProcess] at (-0.5,-4.2) {4.3 Save latest\\point};
+\node (db) [gpsStore] at (4.0,-4.2) {D3 Driver Locations};
+\node (view) [gpsProcess] at (-0.5,-6.3) {4.4 Apply freshness\\rule};
+\node (owner) [gpsActor] at (4.0,-6.3) {Authorized Owner Map};
+\draw [->, thick] (driver.east) -- node[above, gpsLabel] {location request} (browser.west);
+\draw [->, thick] (browser.south) -- node[right, gpsLabel] {permission granted} (validate.north);
+\draw [->, thick] (validate.south) -- node[right, gpsLabel] {valid coordinates} (save.north);
+\draw [<->, thick] (save.east) -- node[above, gpsLabel] {latest point} (db.west);
+\draw [->, thick] (db.south west) -- node[right, gpsLabel] {stored point and time} (view.east);
+\draw [->, thick] (view.east) -- node[above, gpsLabel] {live or last known} (owner.west);
 \end{tikzpicture}
 \caption{DFD Level 2: driver GPS sharing}
 \label{fig:dfd2_gps}
