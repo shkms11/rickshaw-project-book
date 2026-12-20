@@ -58,19 +58,80 @@ Complaint and fleet-action routes record user reports for administrative review.
 
 \section{User Interface Design}
 \subsection{Login Interface}
-The public page provides owner and driver registration and login. Approved users are routed to their role dashboard. Screenshots of the public and role-specific interfaces are included in Appendix B.
+The public page provides owner and driver registration and login. Approved users are routed to their role dashboard.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/home_page.jpg}
+\caption{Public homepage and account entry}
+\label{fig:screenshot_home}
+\end{figure}
+\FloatBarrier
 
 \subsection{Admin Dashboard}
 Administrators can view summaries, search permitted records, review complaints and fleet actions, and manage announcements. Account approval is available to the super administrator.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/admin_dashboard01.jpg}
+\caption{Administrative notice and announcement tools}
+\label{fig:screenshot_admin1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/admin_dashboard02.jpg}
+\caption{Administrative fleet controls and dashboard}
+\label{fig:screenshot_admin2}
+\end{figure}
+\FloatBarrier
+
 \subsection{Owner Dashboard}
 The owner interface supports rickshaw records, driver assignment, income information, subscription status, issue reports, and fleet locations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/owner_dashboard01.jpg}
+\caption{Owner profile and subscription information}
+\label{fig:screenshot_owner1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/owner_dashboard02.jpg}
+\caption{Owner fleet and vehicle management}
+\label{fig:screenshot_owner2}
+\end{figure}
+\FloatBarrier
 
 \subsection{Driver Dashboard}
 The driver interface shows assigned-vehicle information, GPS controls, activity entry, wellbeing reminders, and issue reporting.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/driver-dashboard01.jpg}
+\caption{Driver wellbeing and activity controls}
+\label{fig:screenshot_driver1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/driver-dashboard02.jpg}
+\caption{Driver GPS and assigned-rickshaw view}
+\label{fig:screenshot_driver2}
+\end{figure}
+\FloatBarrier
+
 \subsection{Fleet Map and AI Assistant}
 Authorized maps display available driver locations with their freshness status. The assistant can provide general help and role-scoped summaries.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.38\textheight,keepaspectratio]{Chap8/screenshots/ai_assistant.jpg}
+\caption{AI assistant showing an administrative fleet summary}
+\label{fig:screenshot_ai}
+\end{figure}
+\FloatBarrier
 
 \section{Code Implementation}
 \subsection{Account Registration and Authentication}
