@@ -19,106 +19,100 @@ PostgreSQL stores user identities and roles, owner and driver profiles, rickshaw
 The backend may communicate with SSLCommerz for subscription checkout and with an AI provider for assistant replies. Both integrations are optional and depend on backend environment configuration. A browser reports GPS through its location API; it is not an external server-side tracking provider.
 
 \subsection{System Architecture Workflow}
-\begin{figure}[htbp]
+\begin{figure}[p]
 \centering
-\resizebox{0.95\textwidth}{!}{
-\begin{tikzpicture}[node distance=2.7cm, >=stealth]
-\node (user) [io] {Owner / Driver / Admin};
-\node (web) [process, right of=user, xshift=2.2cm] {React Web App};
-\node (api) [process, right of=web, xshift=2.4cm] {Express API};
-\node (db) [io, right of=api, xshift=2.4cm] {PostgreSQL};
-\node (pay) [io, below of=api, yshift=-1.2cm] {SSLCommerz};
-\node (ai) [io, above of=api, yshift=1.2cm] {Optional AI};
+\begin{tikzpicture}[>=stealth, font=\normalsize]
+\node (user) [io, text width=2.5cm, minimum width=2.7cm] at (-5.1,0) {Owner / Driver / Admin};
+\node (web) [process, text width=2.5cm, minimum width=2.7cm] at (-1.7,0) {React Web App};
+\node (api) [process, text width=2.5cm, minimum width=2.7cm] at (1.7,0) {Express API};
+\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (5.1,0) {PostgreSQL};
+\node (pay) [io, text width=2.5cm, minimum width=2.7cm] at (0,-2.5) {SSLCommerz};
+\node (ai) [io, text width=2.5cm, minimum width=2.7cm] at (3.4,-2.5) {Optional AI provider};
 \draw [arrow] (user) -- (web);
-\draw [arrow] (web) -- node[above]{HTTPS / JSON} (api);
-\draw [arrow] (api) -- node[above]{Prisma} (db);
-\draw [arrow] (db) -- (api);
-\draw [arrow] (api) -- node[right]{Optional checkout} (pay);
-\draw [arrow] (pay) -- (api);
-\draw [arrow] (api) -- node[right]{Optional request} (ai);
-\draw [arrow] (ai) -- (api);
-\end{tikzpicture}}
+\draw [arrow] (web) -- (api);
+\draw [arrow] (api) -- (db);
+\draw [<->, thick] (api.south west) -- (pay.north east);
+\draw [<->, thick] (api.south east) -- (ai.north west);
+\end{tikzpicture}
 \caption{High-level Rickshaw system architecture}
 \label{fig:system_architecture}
 \end{figure}
+\clearpage
 
 \section{Data Flow Diagrams (DFD Level 0 to Level 2)}
 The diagrams below show the system boundary, principal processes, and a more detailed GPS-sharing flow. They describe the implemented information exchange rather than continuous vehicle tracking.
 
 \subsection{DFD Level 0 (Context Diagram)}
-\begin{figure}[htbp]
+Owners, drivers, and administrators exchange fleet, location, and review information with the system. The two-way arrows represent those exchanges and the system's reads and writes to the database.
+\begin{figure}[p]
 \centering
-\resizebox{0.92\textwidth}{!}{
-\begin{tikzpicture}[node distance=3.0cm, >=stealth]
-\node (owner) [io] {Owner};
-\node (driver) [io, below of=owner, yshift=-1.1cm] {Driver};
-\node (admin) [io, above of=owner, yshift=1.1cm] {Admin};
-\node (system) [process, right of=owner, xshift=4.0cm, minimum width=4cm, minimum height=2cm] {Rickshaw Management System};
-\node (db) [io, right of=system, xshift=3.8cm] {PostgreSQL};
-\draw [arrow] (owner) -- node[above]{Fleet, assignment, subscription} (system);
-\draw [arrow] (system) -- node[below]{Fleet and location views} (owner);
-\draw [arrow] (driver) -- node[below]{Activity and GPS reports} (system);
-\draw [arrow] (system) -- node[above]{Assignment and status} (driver);
-\draw [arrow] (admin) -- node[above]{Approvals and review actions} (system);
-\draw [arrow] (system) -- node[below]{Summaries and records} (admin);
-\draw [arrow] (system) -- node[above]{Read and write records} (db);
-\draw [arrow] (db) -- node[below]{Stored data} (system);
-\end{tikzpicture}}
+\begin{tikzpicture}[>=stealth, font=\normalsize]
+\node (owner) [io, text width=2cm, minimum width=2.2cm] at (-4.7,2.2) {Owner};
+\node (driver) [io, text width=2cm, minimum width=2.2cm] at (-4.7,0) {Driver};
+\node (admin) [io, text width=2.7cm, minimum width=2.9cm] at (-4.7,-2.2) {Administrator};
+\node (system) [process, text width=4.5cm, minimum width=4.7cm, minimum height=1.6cm] at (0,0) {Rickshaw\\Management System};
+\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (4.7,0) {PostgreSQL};
+\draw [<->, thick] (owner.east) -- (system.north west);
+\draw [<->, thick] (driver.east) -- (system.west);
+\draw [<->, thick] (admin.east) -- (system.south west);
+\draw [<->, thick] (system.east) -- (db.west);
+\end{tikzpicture}
 \caption{DFD Level 0: context diagram}
 \label{fig:dfd0}
 \end{figure}
+\clearpage
 
 \subsection{DFD Level 1 (System Decomposition)}
-\begin{figure}[htbp]
+Account, fleet, GPS, administration, and subscription processes exchange data with users, PostgreSQL, and SSLCommerz. The arrows show the main directions of these requests and stored records.
+\begin{figure}[p]
 \centering
-\resizebox{0.98\textwidth}{!}{
-\begin{tikzpicture}[node distance=2.6cm, >=stealth]
-\node (users) [io] {Users};
-\node (auth) [process, right of=users, xshift=2.0cm] {1.0 Accounts};
-\node (fleet) [process, right of=auth, xshift=2.7cm] {2.0 Fleet};
-\node (gps) [process, below of=fleet, yshift=-1.0cm] {3.0 GPS};
-\node (admin) [process, left of=gps, xshift=-2.7cm] {4.0 Admin};
-\node (billing) [process, below of=gps, yshift=-1.0cm] {5.0 Subscription};
-\node (store) [io, right of=fleet, xshift=2.8cm] {PostgreSQL};
-\node (gateway) [io, right of=billing, xshift=2.8cm] {SSLCommerz};
-\draw [arrow] (users) -- node[above]{Register / sign in} (auth);
-\draw [arrow] (auth) -- node[above]{Authorized identity} (fleet);
-\draw [arrow] (fleet) -- (gps);
-\draw [arrow] (gps) -- (admin);
-\draw [arrow] (admin) -- (auth);
-\draw [arrow] (fleet) -- node[above]{Fleet records} (store);
-\draw [arrow] (gps) -- node[above]{Latest point} (store);
-\draw [arrow] (admin) -- node[below]{Reviews and actions} (store);
-\draw [arrow] (billing) -- node[below]{Checkout} (gateway);
-\draw [arrow] (gateway) -- node[above]{Payment result} (billing);
-\draw [arrow] (billing) -- node[above]{Plan status} (store);
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, font=\normalsize]
+\node (users) [io, text width=2cm, minimum width=2.2cm] at (-5.2,1.5) {Users};
+\node (auth) [process, text width=2.8cm, minimum width=3cm] at (-1.5,1.5) {1.0 Accounts};
+\node (fleet) [process, text width=2.8cm, minimum width=3cm] at (2.1,1.5) {2.0 Fleet};
+\node (gps) [process, text width=2.8cm, minimum width=3cm] at (2.1,-1) {3.0 GPS};
+\node (admin) [process, text width=3.2cm, minimum width=3.4cm] at (-1.5,-1) {4.0\\Administration};
+\node (billing) [process, text width=3.2cm, minimum width=3.4cm] at (2.1,-3.5) {5.0\\Subscription};
+\node (store) [io, text width=3cm, minimum width=3.2cm] at (6.8,1.5) {PostgreSQL};
+\node (gateway) [io, text width=3cm, minimum width=3.2cm] at (6.8,-3.5) {SSLCommerz};
+\draw [<->, thick] (users.east) -- (auth.west);
+\draw [arrow] (auth.east) -- (fleet.west);
+\draw [<->, thick] (fleet.east) -- (store.west);
+\draw [arrow] (fleet.south) -- (gps.north);
+\draw [<->, thick] (gps.east) -- (store.south west);
+\draw [<->, thick] (admin.north) -- (auth.south);
+\draw [<->, thick] (admin.east) to[bend right=12] (store.south west);
+\draw [<->, thick] (billing.east) -- (gateway.west);
+\draw [<->, thick] (billing.north east) to[bend left=12] (store.south);
 \end{tikzpicture}}
 \caption{DFD Level 1: principal system processes}
 \label{fig:dfd1}
 \end{figure}
+\clearpage
 
 \subsection{DFD Level 2 (GPS Location Sharing)}
-\begin{figure}[htbp]
+\begin{figure}[p]
 \centering
-\resizebox{0.93\textwidth}{!}{
-\begin{tikzpicture}[node distance=2.4cm, >=stealth]
-\node (driver) [io] {Driver};
-\node (browser) [process, right of=driver, xshift=2.4cm] {3.1 Request permission};
-\node (validate) [process, right of=browser, xshift=2.7cm] {3.2 Validate coordinates};
-\node (save) [process, right of=validate, xshift=2.7cm] {3.3 Save latest point};
-\node (db) [io, below of=save, yshift=-1.0cm] {DriverLocation};
-\node (view) [process, below of=validate, yshift=-1.0cm] {3.4 Apply freshness rule};
-\node (owner) [io, left of=view, xshift=-2.7cm] {Authorized map};
-\draw [arrow] (driver) -- node[above]{Start / stop} (browser);
-\draw [arrow] (browser) -- node[above]{Coordinates} (validate);
-\draw [arrow] (validate) -- node[above]{Valid point} (save);
-\draw [arrow] (save) -- (db);
-\draw [arrow] (db) -- (view);
-\draw [arrow] (view) -- node[above]{Live or last known} (owner);
-\end{tikzpicture}}
+\begin{tikzpicture}[>=stealth, font=\small]
+\node (driver) [io, text width=2.5cm, minimum width=2.7cm] at (-4.5,2.4) {Driver};
+\node (browser) [process, text width=2.8cm, minimum width=3cm] at (0,2.4) {3.1 Request permission};
+\node (validate) [process, text width=2.8cm, minimum width=3cm] at (0,0) {3.2 Validate coordinates};
+\node (save) [process, text width=2.8cm, minimum width=3cm] at (0,-2.4) {3.3 Save latest point};
+\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-2.4) {DriverLocation};
+\node (view) [process, text width=2.8cm, minimum width=3cm] at (0,-4.8) {3.4 Apply freshness rule};
+\node (owner) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-4.8) {Authorized map};
+\draw [arrow] (driver.east) -- (browser.west);
+\draw [arrow] (browser) -- (validate);
+\draw [arrow] (validate) -- (save);
+\draw [<->, thick] (save.east) -- (db.west);
+\draw [arrow] (db.south) -- (view.east);
+\draw [arrow] (view.east) -- (owner.west);
+\end{tikzpicture}
 \caption{DFD Level 2: driver GPS sharing}
 \label{fig:dfd2_gps}
 \end{figure}
+\clearpage
 
 \section{Use Case Diagram}
 \subsection{Introduction to Actors}
