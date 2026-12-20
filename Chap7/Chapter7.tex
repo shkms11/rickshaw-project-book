@@ -135,19 +135,73 @@ Authorized maps display available driver locations with their freshness status. 
 
 \section{Code Implementation}
 \subsection{Account Registration and Authentication}
-The backend creates pending owner or driver accounts and checks password and approval state before issuing a JWT. The selected authentication excerpt is included in Appendix A.
+The backend creates pending owner or driver accounts, verifies credentials, and checks approval state before issuing a JWT. This excerpt is relevant because it shows how account approval gates access to role-specific features.
+
+\lstinputlisting[
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+numbers=left,
+numbersep=7pt,
+frame=single,
+caption={Authentication controller: registration, approval checks, and token issuance},
+label={lst:authcontroller},
+linerange={1-145}
+]{appendix_code/auth.controller.ts}
 
 \subsection{Role Authorization}
-JWT middleware, role checks, and scoped administrator rules protect API operations. Appendix A includes the relevant authorization code.
+JWT middleware, role checks, and scoped administrator rules protect API operations. This backend check is relevant because hiding a dashboard option in the frontend alone would not protect the data.
+
+\lstinputlisting[
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+numbers=left,
+numbersep=7pt,
+frame=single,
+caption={Authorization middleware: JWT verification and role-based access},
+label={lst:authmiddleware},
+linerange={1-126}
+]{appendix_code/auth.middleware.ts}
 
 \subsection{GPS Location Storage}
-The location controller validates coordinates, upserts the driver's latest point, and preserves a stopped point as last known. The code excerpt is provided in Appendix A.
+The location controller validates coordinates, upserts the driver's latest point, and preserves a stopped point as last known. The excerpt is relevant to the system's consent-based GPS reporting and stale-location handling.
+
+\lstinputlisting[
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+numbers=left,
+numbersep=7pt,
+frame=single,
+caption={Location controller: coordinate validation and latest-point storage},
+label={lst:locationcontroller},
+linerange={1-130}
+]{appendix_code/location.controller.ts}
 
 \subsection{Rickshaw Registration and Assignment}
-The rickshaw controller checks the owner's relationship to the vehicle and applies assignment constraints before saving changes. The implementation excerpt is in Appendix A.
+The rickshaw controller checks the owner's relationship to the vehicle and applies assignment constraints before saving changes. This excerpt is relevant because these server-side checks prevent owners from changing vehicles outside their permitted fleet.
+
+\lstinputlisting[
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+numbers=left,
+numbersep=7pt,
+frame=single,
+caption={Rickshaw controller: ownership validation and driver assignment},
+label={lst:rickshawcontroller},
+linerange={45-180}
+]{appendix_code/rickshaw.controller.ts}
 
 \subsection{Frontend Role Routing}
-The frontend uses role-specific routes for the administrator, owner, and driver dashboards. Appendix A contains a route excerpt.
+The frontend routes approved users to the administrator, owner, or driver dashboard. This excerpt is relevant to the role-specific navigation described above; backend authorization remains responsible for protecting data and operations.
+
+\lstinputlisting[
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+numbers=left,
+numbersep=7pt,
+frame=single,
+caption={Frontend routes: public pages and role-specific dashboards},
+label={lst:frontendroutes}
+]{appendix_code/AppRoutes.tsx}
 
 \section{Testing and Results}
 \subsection{Testing Strategy}
