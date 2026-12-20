@@ -66,28 +66,33 @@ The detailed diagram expands the system into account, administration, fleet, GPS
 
 \subsection{DFD Level 2 (GPS Location Sharing)}
 This flow expands GPS process 4.0 from the Level 1 diagram, from the driver's permission request through validation, storage, and freshness filtering for authorized maps.
+\definecolor{dfdGreen}{RGB}{0,128,0}
+\definecolor{dfdLightGreen}{RGB}{230,240,226}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
   >=stealth,
-  gpsActor/.style={rectangle, rounded corners=2pt, draw=green!55!black, fill=green!55!black, text=white, text width=2.3cm, minimum width=2.7cm, minimum height=1cm, align=center, font=\small\bfseries},
-  gpsProcess/.style={ellipse, draw=green!55!black, fill=green!55!black, text=white, text width=2.6cm, minimum width=3cm, minimum height=1.25cm, align=center, font=\small\bfseries},
-  gpsStore/.style={rectangle, draw=green!55!black, fill=green!16, text width=2.8cm, minimum width=3.2cm, minimum height=1cm, align=center, font=\small\bfseries},
-  gpsLabel/.style={font=\scriptsize\bfseries, text=green!45!black, fill=white, inner sep=1pt}
+  gpsActor/.style={rectangle, draw=dfdGreen, fill=dfdGreen, text=white, text width=2.3cm, minimum width=2.7cm, minimum height=1cm, align=center, font=\small\bfseries},
+  gpsProcess/.style={circle, draw=dfdGreen, fill=dfdGreen, text=white, text width=2.25cm, minimum size=2.35cm, inner sep=2pt, align=center, font=\small\bfseries},
+  gpsStoreId/.style={rectangle, draw=black, fill=dfdLightGreen, text=dfdGreen, minimum width=0.75cm, minimum height=0.9cm, align=center, font=\small\bfseries, inner sep=2pt},
+  gpsStoreName/.style={rectangle, draw=black, fill=dfdLightGreen, text=black, minimum width=2.5cm, minimum height=0.9cm, align=center, font=\small, inner sep=2pt},
+  gpsLabel/.style={font=\scriptsize\bfseries, text=dfdGreen, fill=white, align=center, inner sep=1pt}
 ]
-\node (driver) [gpsActor] at (-4.8,0) {Driver};
-\node (browser) [gpsProcess] at (-0.5,0) {4.1 Request\\permission};
-\node (validate) [gpsProcess] at (-0.5,-2.1) {4.2 Validate\\coordinates};
-\node (save) [gpsProcess] at (-0.5,-4.2) {4.3 Save latest\\point};
-\node (db) [gpsStore] at (4.0,-4.2) {D3 Driver Locations};
-\node (view) [gpsProcess] at (-0.5,-6.3) {4.4 Apply freshness\\rule};
-\node (owner) [gpsActor] at (4.0,-6.3) {Authorized Owner Map};
+\node (driver) [gpsActor] at (-5.3,0) {Driver};
+\node (browser) [gpsProcess] at (-1,0) {4.1\\Request\\permission};
+\node (validate) [gpsProcess] at (-1,-3) {4.2\\Validate\\coordinates};
+\node (save) [gpsProcess] at (-1,-6) {4.3\\Save latest\\point};
+\node (dbId) [gpsStoreId] at (2.25,-6) {D3};
+\node (dbName) [gpsStoreName, anchor=west] at (dbId.east) {Driver Locations};
+\node (view) [gpsProcess] at (-1,-9) {4.4\\Apply freshness\\rule};
+\node (owner) [gpsActor] at (4.4,-9) {Authorized Owner Map};
 \draw [->, thick] (driver.east) -- node[above, gpsLabel] {location request} (browser.west);
-\draw [->, thick] (browser.south) -- node[right, gpsLabel] {permission granted} (validate.north);
-\draw [->, thick] (validate.south) -- node[right, gpsLabel] {valid coordinates} (save.north);
-\draw [<->, thick] (save.east) -- node[above, gpsLabel] {latest point} (db.west);
-\draw [->, thick] (db.south west) -- node[right, gpsLabel] {stored point and time} (view.east);
-\draw [->, thick] (view.east) -- node[above, gpsLabel] {live or last known} (owner.west);
+\draw [->, thick] (browser.south) -- node[midway, anchor=west, xshift=1.3cm, gpsLabel] {permission\\granted} (validate.north);
+\draw [->, thick] (validate.south) -- node[midway, anchor=west, xshift=1.3cm, gpsLabel] {valid\\coordinates} (save.north);
+\draw [<->, thick] (save.east) -- node[above, gpsLabel] {latest point} (dbId.west);
+\draw [->, thick] (dbName.south west) -- node[right, gpsLabel] {stored point\\and time} (view.east);
+\draw [->, thick] (view.east) -- node[above, gpsLabel] {live or\\last known} (owner.west);
+\node [font=\Large\bfseries, text=dfdGreen] at (-0.3,-11) {LEVEL-2 DFD (GPS LOCATION SHARING)};
 \end{tikzpicture}
 \caption{DFD Level 2: driver GPS sharing}
 \label{fig:dfd2_gps}
