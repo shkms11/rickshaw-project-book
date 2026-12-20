@@ -42,48 +42,19 @@ The backend may communicate with SSLCommerz for subscription checkout and with a
 The diagrams below show the system boundary, principal processes, and a more detailed GPS-sharing flow. They describe the implemented information exchange rather than continuous vehicle tracking.
 
 \subsection{DFD Level 0 (Context Diagram)}
-Owners, drivers, and administrators exchange fleet, location, and review information with the system. The two-way arrows represent those exchanges and the system's reads and writes to the database.
+This context diagram shows the system boundary and exchanges with owners, drivers, administrators, the payment gateway, and the optional AI provider.
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=stealth, font=\normalsize]
-\node (owner) [io, text width=2cm, minimum width=2.2cm] at (-4.7,2.2) {Owner};
-\node (driver) [io, text width=2cm, minimum width=2.2cm] at (-4.7,0) {Driver};
-\node (admin) [io, text width=2.7cm, minimum width=2.9cm] at (-4.7,-2.2) {Administrator};
-\node (system) [process, text width=4.5cm, minimum width=4.7cm, minimum height=1.6cm] at (0,0) {Rickshaw\\Management System};
-\node (db) [io, text width=2.5cm, minimum width=2.7cm] at (4.7,0) {PostgreSQL};
-\draw [<->, thick] (owner.east) -- (system.north west);
-\draw [<->, thick] (driver.east) -- (system.west);
-\draw [<->, thick] (admin.east) -- (system.south west);
-\draw [<->, thick] (system.east) -- (db.west);
-\end{tikzpicture}
-\caption{DFD Level 0: context diagram}
+\includegraphics[width=0.98\textwidth,height=0.42\textheight,keepaspectratio]{Chap6/figures/dfd_level0.png}
+\caption{DFD Level 0: system context and external exchanges}
 \label{fig:dfd0}
 \end{figure}
 
 \subsection{DFD Level 1 (System Decomposition)}
-Account, fleet, GPS, administration, and subscription processes exchange data with users, PostgreSQL, and SSLCommerz. The arrows show the main directions of these requests and stored records.
+The detailed diagram expands the system into account, administration, fleet, GPS, complaint and fleet-action, subscription and payment, and AI-assistant processes. It also shows the related data stores and optional external services.
 \begin{figure}[H]
 \centering
-\resizebox{0.95\textwidth}{!}{%
-\begin{tikzpicture}[>=stealth, font=\normalsize]
-\node (users) [io, text width=2cm, minimum width=2.2cm] at (-5.2,1.5) {Users};
-\node (auth) [process, text width=2.8cm, minimum width=3cm] at (-1.5,1.5) {1.0 Accounts};
-\node (fleet) [process, text width=2.8cm, minimum width=3cm] at (2.1,1.5) {2.0 Fleet};
-\node (gps) [process, text width=2.8cm, minimum width=3cm] at (2.1,-1) {3.0 GPS};
-\node (admin) [process, text width=3.2cm, minimum width=3.4cm] at (-1.5,-1) {4.0\\Administration};
-\node (billing) [process, text width=3.2cm, minimum width=3.4cm] at (2.1,-3.5) {5.0\\Subscription};
-\node (store) [io, text width=3cm, minimum width=3.2cm] at (6.8,1.5) {PostgreSQL};
-\node (gateway) [io, text width=3cm, minimum width=3.2cm] at (6.8,-3.5) {SSLCommerz};
-\draw [<->, thick] (users.east) -- (auth.west);
-\draw [arrow] (auth.east) -- (fleet.west);
-\draw [<->, thick] (fleet.east) -- (store.west);
-\draw [arrow] (fleet.south) -- (gps.north);
-\draw [<->, thick] (gps.east) -- (store.south west);
-\draw [<->, thick] (admin.north) -- (auth.south);
-\draw [<->, thick] (admin.east) to[bend right=12] (store.south west);
-\draw [<->, thick] (billing.east) -- (gateway.west);
-\draw [<->, thick] (billing.north east) to[bend left=12] (store.south);
-\end{tikzpicture}}
+\includegraphics[width=0.98\textwidth,height=0.62\textheight,keepaspectratio]{Chap6/figures/dfd_level1.png}
 \caption{DFD Level 1: principal system processes}
 \label{fig:dfd1}
 \end{figure}
@@ -93,11 +64,11 @@ Account, fleet, GPS, administration, and subscription processes exchange data wi
 \centering
 \begin{tikzpicture}[>=stealth, font=\small]
 \node (driver) [io, text width=2.5cm, minimum width=2.7cm] at (-4.5,2.4) {Driver};
-\node (browser) [process, text width=2.8cm, minimum width=3cm] at (0,2.4) {3.1 Request permission};
-\node (validate) [process, text width=2.8cm, minimum width=3cm] at (0,0) {3.2 Validate coordinates};
-\node (save) [process, text width=2.8cm, minimum width=3cm] at (0,-2.4) {3.3 Save latest point};
+\node (browser) [process, text width=2.8cm, minimum width=3cm] at (0,2.4) {4.1 Request permission};
+\node (validate) [process, text width=2.8cm, minimum width=3cm] at (0,0) {4.2 Validate coordinates};
+\node (save) [process, text width=2.8cm, minimum width=3cm] at (0,-2.4) {4.3 Save latest point};
 \node (db) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-2.4) {DriverLocation};
-\node (view) [process, text width=2.8cm, minimum width=3cm] at (0,-4.8) {3.4 Apply freshness rule};
+\node (view) [process, text width=2.8cm, minimum width=3cm] at (0,-4.8) {4.4 Apply freshness rule};
 \node (owner) [io, text width=2.5cm, minimum width=2.7cm] at (4.5,-4.8) {Authorized map};
 \draw [arrow] (driver.east) -- (browser.west);
 \draw [arrow] (browser) -- (validate);
@@ -117,28 +88,31 @@ The main actors are the owner, driver, and administrator. A super administrator 
 \subsection{Description of Use Case}
 Owners manage their own rickshaws and review authorized information. Drivers manage their activity and may share location. Administrators review operational records and complaints according to their scope. Each protected action requires an approved account and the appropriate permission.
 
-\begin{figure}[htbp]
+\subsubsection{Administrator Use Cases}
+The administrator diagram covers account approvals, fleet and complaint review, announcements, scoped administration, and administrative summaries.
+\begin{figure}[H]
 \centering
-\resizebox{0.95\textwidth}{!}{
-\begin{tikzpicture}[node distance=1.8cm, >=stealth]
-\node (owner) [io] {Owner};
-\node (driver) [io, below of=owner, yshift=-0.4cm] {Driver};
-\node (admin) [io, below of=driver, yshift=-0.4cm] {Administrator};
-\node (login) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, right of=owner, xshift=4.2cm] {Register / sign in};
-\node (fleet) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=login] {Manage fleet};
-\node (gps) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=fleet] {Share GPS};
-\node (review) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=gps] {Review records};
-\node (subscribe) [draw, ellipse, minimum width=3.0cm, minimum height=0.8cm, below of=review] {Manage subscription};
-\draw [arrow] (owner) -- (login);
-\draw [arrow] (driver) -- (login);
-\draw [arrow] (admin) -- (login);
-\draw [arrow] (owner) -- (fleet);
-\draw [arrow] (driver) -- (gps);
-\draw [arrow] (admin) -- (review);
-\draw [arrow] (owner) -- (subscribe);
-\end{tikzpicture}}
-\caption{Principal Rickshaw system use cases}
-\label{fig:use_cases}
+\includegraphics[width=0.94\textwidth,height=0.72\textheight,keepaspectratio]{Chap6/figures/use_case_admin.png}
+\caption{Administrator use-case diagram}
+\label{fig:use_cases_admin}
+\end{figure}
+
+\subsubsection{Driver Use Cases}
+The driver diagram focuses on profile and assigned-rickshaw tasks, daily activity, optional GPS sharing, and reports. The guest actor represents public registration and assistant access.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth,height=0.72\textheight,keepaspectratio]{Chap6/figures/use_case_driver.png}
+\caption{Driver use-case diagram}
+\label{fig:use_cases_driver}
+\end{figure}
+
+\subsubsection{Owner Use Cases}
+The owner diagram shows rickshaw registration and assignment, fleet and income review, reports, and subscription payment.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth,height=0.72\textheight,keepaspectratio]{Chap6/figures/use_case_owner.png}
+\caption{Owner use-case diagram}
+\label{fig:use_cases_owner}
 \end{figure}
 
 \begin{table}[htbp]
@@ -212,28 +186,11 @@ OwnerSubscription & Trial, payment status, and paid-through date. \\ \hline
 \end{table}
 
 \subsection{Entity Relationship Diagram}
-\begin{figure}[htbp]
+The diagram also shows supporting records for driver activity, announcements, rental income, subscription payments, and administrator assignments.
+\begin{figure}[H]
 \centering
-\resizebox{0.95\textwidth}{!}{
-\begin{tikzpicture}[node distance=2.5cm, >=stealth]
-\node (user) [process] {User};
-\node (owner) [io, below left of=user, xshift=-1.0cm] {Owner};
-\node (driver) [io, below right of=user, xshift=1.0cm] {Driver};
-\node (rickshaw) [process, below of=owner, yshift=-1.0cm] {Rickshaw};
-\node (location) [io, right of=rickshaw, xshift=2.5cm] {DriverLocation};
-\node (trip) [io, below of=rickshaw, yshift=-1.0cm] {Trip};
-\node (complaint) [io, left of=trip, xshift=-2.4cm] {Complaint};
-\node (subscription) [io, below of=owner, yshift=-3.0cm] {Subscription};
-\draw [arrow] (user) -- (owner);
-\draw [arrow] (user) -- (driver);
-\draw [arrow] (owner) -- node[left]{owns} (rickshaw);
-\draw [arrow] (driver) -- node[above]{assigned to} (rickshaw);
-\draw [arrow] (driver) -- (location);
-\draw [arrow] (rickshaw) -- (trip);
-\draw [arrow] (user) -- (complaint);
-\draw [arrow] (owner) -- (subscription);
-\end{tikzpicture}}
-\caption{Simplified entity relationships}
+\includegraphics[width=0.98\textwidth,height=0.72\textheight,keepaspectratio]{Chap6/figures/er_diagram.png}
+\caption{Entity relationship diagram for the Rickshaw system}
 \label{fig:er_diagram}
 \end{figure}
 
