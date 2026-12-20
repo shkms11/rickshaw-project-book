@@ -1,5 +1,8 @@
 \chapter{System Architecture and Data Design}
 
+\section{Introduction}
+This chapter explains the separated frontend and backend architecture, the PostgreSQL data model, and the relationships that support fleet and location management.
+
 \section{Architecture}
 The frontend sends HTTP requests to the Express API. Middleware verifies JWTs and role permissions. Controllers validate input and call Prisma. Prisma reads or writes PostgreSQL records. Some callbacks and external AI or payment services are optional integrations.
 
