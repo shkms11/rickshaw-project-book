@@ -1,6 +1,6 @@
 # Rickshaw Project Book
 
-LaTeX source and compiled PDF for the Web-Based Rickshaw Registration and Tracking System.
+LaTeX source and compiled PDF for the Rickshaw Registration and Tracking System.
 
 The project book follows the approved reference's eight-chapter structure:
 
