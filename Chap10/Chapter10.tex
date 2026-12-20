@@ -1,0 +1,44 @@
+\chapter{Security, Reliability and Performance}
+
+\section{Security Controls}
+\begin{itemize}
+    \item Passwords are hashed with bcrypt.
+    \item Login issues a one-day JWT.
+    \item Protected routes verify the bearer token and required role.
+    \item Restricted accounts are rejected before protected operations.
+    \item Scoped admins are limited to assigned owners.
+    \item Observer admins cannot make changes.
+    \item NID values are encrypted at rest with a private environment key.
+    \item GPS coordinates are validated against latitude and longitude limits.
+    \item SSLCommerz credentials and JWT secrets remain in backend environment variables.
+    \item CORS allows configured frontend origins.
+    \item Helmet and server-side input validation provide additional protection.
+\end{itemize}
+
+\section{Reliability}
+The backend keeps the latest driver location and preserves it as LAST\_KNOWN. Payment callback logic separates success, failure, cancellation, and IPN. Trial and subscription features remain visible if checkout is unavailable. Fleet lists and searches have result limits to prevent oversized responses.
+
+\section{Privacy}
+Names, phone numbers, addresses, NIDs, and locations are sensitive. Location data should be shown only to authorized owners and administrators. The system should define a retention period and provide deletion or correction processes before public production use.
+
+\section{Performance Considerations}
+The frontend is a large bundle and the Vite build reported a chunk-size warning. Route-level code splitting could improve first-load time. Database indexes cover role, name, creation time, rickshaw status, owner, and other frequent searches. Pagination could replace fixed limits for larger deployments.
+
+\section{Operational Risks}
+\begin{table}[htbp]
+\caption{Operational Risks}
+\centering
+\begin{tabular}{|p{3.5cm}|p{4cm}|p{5cm}|}
+\hline
+\textbf{Risk} & \textbf{Possible Impact} & \textbf{Control} \\ \hline
+Old GPS point & User may mistake it for live location & Show timestamp and live window of two minutes \\ \hline
+Browser location denied & No live position & Clearly explain permission and HTTPS requirement \\ \hline
+Wrong account role & Unauthorized access & JWT role guards and scoped assignments \\ \hline
+NID key loss & Saved NIDs become unreadable & Store key safely and keep the same deployment key \\ \hline
+Gateway outage & Checkout unavailable & Keep fleet features and plan information available \\ \hline
+Large fleet data & Slow search or response & Limit lists, add pagination, and measure database queries \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Summary}
+The project uses several practical security controls, but encryption key management, test coverage, accessibility, and privacy operations should be reviewed before public deployment.

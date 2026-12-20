@@ -1,0 +1,72 @@
+\chapter{System Architecture and Data Design}
+
+\section{Architecture}
+The frontend sends HTTP requests to the Express API. Middleware verifies JWTs and role permissions. Controllers validate input and call Prisma. Prisma reads or writes PostgreSQL records. Some callbacks and external AI or payment services are optional integrations.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{
+\begin{tikzpicture}[node distance=3cm, >=stealth]
+\node (ui) [process] {React Frontend};
+\node (api) [process, right of=ui, xshift=3.5cm] {Express API};
+\node (prisma) [process, right of=api, xshift=3.5cm] {Prisma};
+\node (db) [io, right of=prisma, xshift=3.2cm] {PostgreSQL};
+\node (ssl) [io, below of=api, yshift=-1.4cm] {SSLCommerz};
+\node (groq) [io, above of=api, yshift=1.4cm] {Groq AI};
+\draw [arrow] (ui) -- node[above]{HTTP / JSON} (api);
+\draw [arrow] (api) -- node[above]{Requests} (prisma);
+\draw [arrow] (prisma) -- node[above]{SQL queries} (db);
+\draw [arrow] (db) -- node[below]{Records} (prisma);
+\draw [arrow] (prisma) -- node[below]{Responses} (api);
+\draw [arrow] (api) -- node[below]{Redirect / callback} (ui);
+\draw [arrow] (api) -- node[right]{Checkout} (ssl);
+\draw [arrow] (ssl) -- node[left]{Callback} (api);
+\draw [arrow] (api) -- node[right]{Optional chat context} (groq);
+\draw [arrow] (groq) -- node[left]{Optional answer} (api);
+\end{tikzpicture}}
+\caption{Logical system architecture}
+\label{fig:architecture}
+\end{figure}
+
+\section{Frontend}
+The frontend repository uses React 19, TypeScript, Vite, React Router 7, Redux Toolkit, Leaflet, Recharts, and Radix/Base UI components. Hash routing is used for GitHub Pages deployment. Role guards limit the admin, owner, and driver pages.
+
+\section{Backend}
+The backend repository uses Express 5, TypeScript, Prisma 6, PostgreSQL, JWT, bcrypt, Zod, Helmet, and CORS. Route modules are separated by authentication, profile, driver, rickshaw, admin, complaint, fleet action, subscription, announcement, notice board, income, and AI features.
+
+\section{Database Design}
+\begin{table}[htbp]
+\centering
+\caption{Major Database Models}
+\begin{tabular}{|p{3cm}|p{9.5cm}|}
+\hline
+\textbf{Model} & \textbf{Purpose} \\ \hline
+User & Identity, role, password, approval state, restriction state. \\ \hline
+Owner & Owner profile and fleet. \\ \hline
+Driver & Driver profile, license, status, and location. \\ \hline
+UserProfile & Bangladesh address and encrypted NID details. \\ \hline
+Rickshaw & Plate number, model, status, owner, and optional driver. \\ \hline
+DriverLocation & Latest latitude, longitude, accuracy, source, and update time. \\ \hline
+Trip & Passenger, optional driver and rickshaw, pickup, drop-off, fare, and status. \\ \hline
+Payment & Trip fare payment. \\ \hline
+Complaint & Submitted complaint and resolution status. \\ \hline
+OwnerSubscription & Seven-day trial and paid-until date. \\ \hline
+FleetAction & Lost-rickshaw and removal requests. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Key Relationships}
+\begin{itemize}
+    \item Each User may have one Owner or Driver profile.
+    \item An Owner may have many Rickshaw records.
+    \item A Rickshaw belongs to an Owner and may have one assigned Driver.
+    \item A Driver has one latest DriverLocation record.
+    \item A Trip may reference a passenger, driver, and rickshaw.
+    \item A FleetAction belongs to a rickshaw and a reporting user.
+\end{itemize}
+
+\section{Data Integrity}
+Prisma migrations track PostgreSQL changes. Unique constraints protect user phones, emails, license numbers, rickshaw plates, and location-driver pairs where appropriate. Foreign keys preserve relationships. One rickshaw can have only one \texttt{driverId}, and one latest location is stored per driver.
+
+\section{Summary}
+The architecture separates the interface, API, validation, database access, payments, and optional AI. Prisma and PostgreSQL provide controlled relational records.

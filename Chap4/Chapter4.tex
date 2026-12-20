@@ -1,0 +1,51 @@
+\chapter{System Analysis and Design}
+
+\section{Existing Process}
+Before the system is used, vehicle details may be stored in separate notebooks, phone messages, or local spreadsheets. This arrangement requires repeated checking when an owner wants to confirm a driver assignment, a vehicle status, or a recent complaint.
+
+\section{Proposed Process}
+The proposed system creates one role-based record center. Owners add rickshaws and assign approved drivers. Drivers share GPS and activity. Administrators approve accounts and review operational records. The API stores and returns only authorized information.
+
+\section{Role Flow}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{
+\begin{tikzpicture}[node distance=2.5cm, >=stealth]
+\node (home) [process] {Registration and Login};
+\node (owner) [process, below left of=home, xshift=-2cm] {Owner Dashboard};
+\node (driver) [process, below of=home] {Driver Dashboard};
+\node (admin) [process, below right of=home, xshift=2cm] {Admin Dashboard};
+\node (approve) [decision, below of=admin, yshift=-1cm] {Approved?};
+\node (ownerwork) [process, below of=owner, yshift=-0.8cm] {Fleet, income, subscription};
+\node (driverwork) [process, below of=driver, yshift=-0.8cm] {Profile, GPS, activity};
+\node (adminwork) [process, below of=approve, yshift=-0.8cm] {Approvals, search, complaints};
+\draw [arrow] (home) -- node[left]{Owner} (owner);
+\draw [arrow] (home) -- node[right]{Driver} (driver);
+\draw [arrow] (home) -- node[right]{Admin} (admin);
+\draw [arrow] (owner) -- (ownerwork);
+\draw [arrow] (driver) -- (driverwork);
+\draw [arrow] (admin) -- (approve);
+\draw [arrow] (approve) -- node[right]{Yes} (adminwork);
+\draw [arrow] (approve) -- node[right]{No} (home);
+\end{tikzpicture}}
+\caption{Role-based application flow}
+\label{fig:role_flow}
+\end{figure}
+
+\section{Registration and Approval Flow}
+An owner or driver submits name, phone, password, and role. The backend normalizes the Bangladesh phone number, validates the password and role, hashes the password, and creates a PENDING account. A super administrator reviews the account and changes it to APPROVED or REJECTED. Only approved accounts receive a login JWT.
+
+\section{Rickshaw Assignment Flow}
+The owner creates a rickshaw from the fleet dashboard. The backend uses the owner's phone to generate a unique plate number from an atomic owner sequence. The owner can assign an approved driver. The API checks ownership and active-trip constraints before changing the assignment.
+
+\section{GPS Sharing Flow}
+The driver opens the dashboard and selects GPS sharing. The browser requests location permission and sends latitude, longitude, and accuracy. The backend validates coordinate ranges and updates one location record. A location remains LIVE for two minutes. Stopping sharing preserves the final point as LAST\_KNOWN and sets the driver OFFLINE.
+
+\section{Admin Review Flow}
+An administrator sees a dashboard summary containing rickshaw count, online drivers, active trips, and open complaints. Super administrators can approve accounts and create scoped admins. Scoped admins can review only assigned owners; observer admins have read-only access.
+
+\section{Error Handling}
+The API uses clear HTTP responses for invalid registration, expired or missing JWTs, unapproved accounts, restricted accounts, invalid coordinates, missing profiles, unauthorized owner fleets, failed payments, and database errors. Sensitive internal details are not returned to users.
+
+\section{Summary}
+The design separates owner, driver, and administrator responsibilities while keeping account approval, vehicle assignment, location sharing, and complaint review in one backend.

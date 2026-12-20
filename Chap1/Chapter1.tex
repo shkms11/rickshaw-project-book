@@ -1,0 +1,56 @@
+\chapter{Introduction}
+
+\section{Background of the Study}
+Rickshaws are an everyday transport service in many Bangladeshi cities and towns. A large number of vehicles, owners, and drivers make it difficult to keep vehicle records, contact information, assignments, and location information organized by hand. Notebook-based records can be slow to search, easy to duplicate, and difficult to update.
+
+The \textbf{Rickshaw Traffic Management and Tracking System} brings these important activities into one web application. Owners can register rickshaws and assign approved drivers. Drivers can update their status and share GPS positions. Administrators can approve accounts, review complaints and fleet actions, search records, view a fleet map, manage announcements, and monitor system activity.
+
+The project has a React, TypeScript, and Vite frontend and an Express.js, PostgreSQL, and Prisma backend. It uses JWT authentication, role-based route protection, Leaflet mapping, and optional SSLCommerz payments. The system is also available in English and Bangla.
+
+\section{Problem Statement}
+Without a central system, owners may struggle to find the latest assignment or vehicle status. Drivers may not have a simple place to report activity or share location. Administrators may need to review separate records for users, vehicles, trips, complaints, and payments. Manual communication also makes it harder to know whether a reported location is recent.
+
+The project addresses these problems by placing authorized information in one system and displaying clear role-specific dashboards.
+
+\section{Aim and Objectives}
+The aim of this project is to develop a practical web platform for managing rickshaw operations and tracking authorized driver locations.
+
+\begin{itemize}
+    \item To allow owner and driver registration with administrator approval.
+    \item To separate access for owners, drivers, and administrators.
+    \item To let owners register rickshaws and assign approved drivers.
+    \item To show owner and administrator fleet information and live maps.
+    \item To let drivers share GPS positions while their dashboard is open.
+    \item To support complaints, lost-rickshaw reports, removal requests, announcements, and congestion reports.
+    \item To provide profile, rental-income, trip-area, and activity information.
+    \item To offer an optional owner subscription paid through SSLCommerz sandbox or live checkout.
+    \item To protect data with JWT authentication, role checks, encrypted NID storage, account restrictions, and scoped admin access.
+\end{itemize}
+
+\section{Scope of the Project}
+The platform covers account registration and approval, profile management, rickshaw creation and assignment, vehicle status, driver status, GPS location sharing, fleet maps, complaints, fleet actions, announcements, administrative search, daily activity, rental income, owner subscriptions, and an AI assistant.
+
+The project does not turn a GPS report or dashboard into an official police, legal, or city-registration system. Live GPS reports remain dependent on browser permission and HTTPS, and any official use would require a formal authority and agreed operating rules.
+
+\section{Methodology}
+The project was developed in separate frontend and backend repositories. The development process included requirements analysis, database design, API design, role-protection middleware, dashboard development, GPS integration, payment integration, AI-assisted features, testing, deployment, and documentation.
+
+\section{Verified Project Data}
+The demo database seed creates:
+\begin{itemize}
+    \item 9 users;
+    \item 2 owners;
+    \item 3 drivers;
+    \item 4 rickshaws;
+    \item 4 trips;
+    \item 3 payments;
+    \item 3 complaints;
+    \item 2 demo GPS locations.
+\end{itemize}
+These values describe the demo dataset; they are not estimates of Bangladesh's total rickshaw population.
+
+\section{Report Organization}
+The report has thirteen chapters covering project background, related concepts, requirements and data flow, system design, architecture and database design, algorithms, implementation, interfaces, testing, security, limitations, business scope, and conclusion.
+
+\section{Summary}
+This chapter explained the need for the system, its role-based aims, the areas it covers, and the development approach.

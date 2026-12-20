@@ -1,0 +1,76 @@
+\chapter{Algorithms and Flowcharts}
+
+\section{Registration Algorithm}
+\begin{enumerate}
+    \item Accept name, phone, password, optional email, role, and optional license number.
+    \item Validate required fields and role.
+    \item Normalize the phone number.
+    \item Hash the password with bcrypt.
+    \item Create a User and matching OWNER or DRIVER profile.
+    \item Set approval status to PENDING.
+    \item Return the created account information without the password.
+\end{enumerate}
+
+\section{Login Algorithm}
+\begin{enumerate}
+    \item Receive email or phone and password.
+    \item Find the matching account.
+    \item Compare the supplied password with the stored hash.
+    \item Reject restricted and pending or rejected accounts.
+    \item Sign a one-day JWT containing user ID and role.
+    \item Return the token and role-specific profile information.
+\end{enumerate}
+
+\section{GPS Location Algorithm}
+\begin{enumerate}
+    \item Receive latitude, longitude, and optional accuracy.
+    \item Validate latitude from -90 to 90 and longitude from -180 to 180.
+    \item Find the signed-in driver profile.
+    \item Upsert one location record with source LIVE.
+    \item Set the driver's status to ONLINE.
+    \item If sharing stops, preserve the latest point as LAST\_KNOWN and set OFFLINE.
+    \item Mark a report live only if its update is no more than two minutes old.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.75\textwidth}{!}{
+\begin{tikzpicture}[node distance=1.5cm, >=stealth]
+\node (start) [startstop] {Start GPS sharing};
+\node (permission) [decision, below of=start, yshift=-0.5cm] {Permission granted?};
+\node (coords) [process, below of=permission, yshift=-0.8cm] {Validate coordinates};
+\node (valid) [decision, below of=coords, yshift=-0.5cm] {Valid?};
+\node (save) [process, below of=valid, yshift=-0.8cm] {Save LIVE location};
+\node (stop) [decision, below of=save, yshift=-0.7cm] {Sharing stopped?};
+\node (last) [process, below of=stop, yshift=-0.8cm] {Keep LAST\_KNOWN};
+\node (end) [startstop, right of=stop, xshift=3.5cm] {End};
+\draw [arrow] (start) -- (permission);
+\draw [arrow] (permission) -- node[right]{Yes} (coords);
+\draw [arrow] (permission) -- node[above]{No} (end);
+\draw [arrow] (coords) -- (valid);
+\draw [arrow] (valid) -- node[right]{Yes} (save);
+\draw [arrow] (valid) -- node[above]{No} (end);
+\draw [arrow] (save) -- (stop);
+\draw [arrow] (stop) -- node[right]{Yes} (last);
+\draw [arrow] (stop) -- node[above]{No} (end);
+\draw [arrow] (last) -- (end);
+\end{tikzpicture}}
+\caption{GPS sharing and stop-sharing flow}
+\label{fig:gps_flow}
+\end{figure}
+
+\section{Owner Subscription Algorithm}
+\begin{enumerate}
+    \item Count the owner's non-inactive rickshaws.
+    \item Multiply the count by BDT 100 to calculate the monthly amount.
+    \item Start a seven-day trial for a new owner subscription.
+    \item Send the owner to SSLCommerz only when checkout credentials are available.
+    \item Validate successful payment with the gateway.
+    \item Set a paid-until date and retain the payment record.
+\end{enumerate}
+
+\section{Search and Complexity}
+Admin search uses a server-side search term and limits its result to 50 records. Fleet and location lists are limited to 100 records. These limits reduce unnecessary response size. Exact lookups, such as unique emails and plates, benefit from database indexes. The system should measure real response time in a pilot before making numerical performance claims.
+
+\section{Summary}
+The main algorithms cover registration, login, GPS freshness, owner pricing, search, and limits.

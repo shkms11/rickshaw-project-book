@@ -1,0 +1,123 @@
+\chapter{User Interface and Deployment}
+
+\section{Interface Design}
+The interface uses a responsive layout and clear role-based navigation. It provides English and Bangla text, text-size preferences, profile controls, cards, tables, maps, dialogs, and status badges. The public home page gives an entry point for registration and login.
+
+\section{Public Interface}
+The public page includes project information, feature highlights, registration/login controls, and a global AI assistant. An approved account is redirected to its role dashboard after login.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/home_page.jpg}
+\caption{Public homepage with login, registration, and role selection}
+\label{fig:screenshot_home}
+\end{figure}
+
+\section{Owner Interface}
+The owner dashboard includes:
+\begin{itemize}
+    \item registered and active rickshaw counts;
+    \item rickshaw registration and model/status information;
+    \item driver assignment;
+    \item rental-income records;
+    \item live fleet locations;
+    \item subscription trial and monthly plan;
+    \item lost-rickshaw and issue reports.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/owner_dashboard01.jpg}
+\caption{Owner dashboard with profile and subscription information}
+\label{fig:screenshot_owner1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/owner_dashboard02.jpg}
+\caption{Owner fleet and vehicle management interface}
+\label{fig:screenshot_owner2}
+\end{figure}
+
+\section{Driver Interface}
+The driver dashboard includes:
+\begin{itemize}
+    \item profile and assigned rickshaw;
+    \item GPS start and stop controls;
+    \item running distance and activity entries;
+    \item issue submission;
+    \item wellbeing and service reminders.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/driver-dashboard01.jpg}
+\caption{Driver dashboard with wellbeing and activity controls}
+\label{fig:screenshot_driver1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/driver-dashboard02.jpg}
+\caption{Driver dashboard GPS and assigned-rickshaw interface}
+\label{fig:screenshot_driver2}
+\end{figure}
+
+\section{Admin Interface}
+The admin dashboard includes summary counts, managed accounts, approval queues for super administrators, search, fleet controls, complaint review, announcements, congestion reports, profile management, and a fleet map.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/admin_dashboard01.jpg}
+\caption{Admin control center with notice and announcement tools}
+\label{fig:screenshot_admin1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/admin_dashboard02.jpg}
+\caption{Admin fleet controls and operational dashboard}
+\label{fig:screenshot_admin2}
+\end{figure}
+
+\section{AI Assistant Interface}
+The floating assistant provides public help and role-scoped fleet summaries. It can report the latest recorded counts and explain the available dashboards.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Chap8/screenshots/ai_assistant.jpg}
+\caption{AI assistant showing an administrator fleet summary}
+\label{fig:screenshot_ai}
+\end{figure}
+
+\section{Deployment}
+The frontend repository is deployed as a GitHub Pages project and uses HashRouter. The backend repository is deployed on Vercel and exposes a health route that confirmed HTTP 200 during verification.
+
+\begin{table}[htbp]
+\caption{Deployment Information}
+\centering
+\begin{tabular}{|p{3cm}|p{9.5cm}|}
+\hline
+\textbf{Component} & \textbf{Deployment} \\ \hline
+Frontend & GitHub Pages project, React/Vite build. \\ \hline
+Backend & Vercel Express API at \texttt{https://rickshaw-backend.vercel.app}. \\ \hline
+Database & PostgreSQL through Prisma and the deployment \texttt{DATABASE\_URL}. \\ \hline
+GPS & HTTPS and browser permission are required for live sharing. \\ \hline
+Payment & Optional SSLCommerz sandbox or live checkout, configured only on the backend. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Verification Checklist}
+\begin{enumerate}
+    \item Open the public page in a modern browser.
+    \item Register a test owner and driver.
+    \item Approve test accounts using the super-admin flow.
+    \item Confirm login redirects to the correct role.
+    \item Register a rickshaw and assign an approved driver.
+    \item Test GPS sharing with browser permission.
+    \item Check admin summaries, search, complaints, and fleet actions.
+    \item Use only the SSLCommerz sandbox with test data.
+\end{enumerate}
+
+\section{Summary}
+The interface provides clear public and role-specific views. Deployment requires the frontend and backend origins, PostgreSQL, HTTPS, and correct environment variables.

@@ -1,0 +1,51 @@
+\chapter{Software Testing and Evaluation}
+
+\section{Testing Strategy}
+Testing checks whether registration, login, role protection, fleet operations, GPS sharing, payments, and interface builds behave as intended. The project currently has frontend build scripts and lint scripts, but no Vitest test files were found in the repository.
+
+\section{Build Verification}
+\begin{table}[htbp]
+\centering
+\caption{Recorded Verification Results}
+\begin{tabular}{|p{4cm}|p{3cm}|p{5.5cm}|}
+\hline
+\textbf{Check} & \textbf{Result} & \textbf{Evidence} \\ \hline
+Frontend production build & Passed & Vite created the production bundle. \\ \hline
+Backend TypeScript build & Passed & Prisma generated and \texttt{tsc} completed with a temporary DATABASE\_URL. \\ \hline
+Backend health endpoint & Passed & Public endpoint returned HTTP 200 and API-running message. \\ \hline
+Frontend Vitest suite & Not available & Repository contains no test files. \\ \hline
+Frontend ESLint & Failed & Six Fast Refresh or React effect errors and one warning were reported. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Functional Test Cases}
+\begin{table}[htbp]
+\centering
+\caption{Recommended Functional Test Cases}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|p{1.5cm}|p{3.5cm}|p{5.5cm}|p{4.5cm}|}
+\hline
+\textbf{ID} & \textbf{Objective} & \textbf{Procedure} & \textbf{Expected Result} \\ \hline
+TC-01 & Public registration & Register a new owner or driver & PENDING account is created \\ \hline
+TC-02 & Pending login & Attempt login before approval & 403 account-pending response \\ \hline
+TC-03 & Admin approval & Approve the test account & APPROVED status is saved \\ \hline
+TC-04 & Approved login & Login with approved account & One-day JWT is returned \\ \hline
+TC-05 & Owner rickshaw registration & Add a rickshaw & Unique owner-based plate is generated \\ \hline
+TC-06 & Driver assignment & Assign an approved driver & Assignment is saved within ownership rules \\ \hline
+TC-07 & GPS sharing & Allow browser location and start sharing & LIVE location is stored and shown for two minutes \\ \hline
+TC-08 & GPS stop & Stop sharing & Location becomes LAST\_KNOWN and driver becomes OFFLINE \\ \hline
+TC-09 & Admin scope & Open a scoped admin account & Only assigned owner data is visible unless platform access is granted \\ \hline
+TC-10 & Complaint & Submit and resolve a complaint & Complaint status changes correctly \\ \hline
+TC-11 & Subscription & Open plan panel with and without gateway credentials & Trial/price remains available and checkout is clear \\ \hline
+TC-12 & AI assistant & Ask public and signed-in questions & Role scope is respected and fallback answer is available \\ \hline
+\end{tabular}}
+\end{table}
+
+\section{Security and Usability Testing}
+Security tests should verify missing JWTs, expired JWTs, restricted accounts, wrong roles, cross-owner access, invalid GPS coordinates, and blocked observer-admin changes. Usability tests should check registration, dashboard navigation, mobile layout, English/Bangla switching, and error clarity.
+
+\section{Remaining Test Work}
+Before submission, the project should add Vitest tests for components and route guards, integration tests for authentication and fleet APIs, and end-to-end tests for owner, driver, and admin workflows. The frontend lint findings should be corrected, especially state updates in effects and exports in UI component files.
+
+\section{Summary}
+The repository builds successfully and the backend is reachable, but automated test coverage and some lint quality issues remain to be completed.

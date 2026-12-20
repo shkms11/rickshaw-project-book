@@ -1,0 +1,486 @@
+\documentclass[reqno,12pt,oneside]{report}
+
+% ------------------------------------------------
+% PACKAGES
+% ------------------------------------------------
+
+\usepackage{rac}
+
+\usepackage[intlimits]{amsmath}
+\usepackage{amsxtra}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{graphicx}
+
+\usepackage{rotating}
+\usepackage{color}
+\usepackage{xspace}
+\usepackage{mdframed}
+\usepackage{epsfig}
+\usepackage{subfigure}
+\usepackage{multirow}
+
+\usepackage{verbatim}
+
+% ------------------------------------------------
+% REFERENCES
+% ------------------------------------------------
+
+\usepackage{csquotes}
+
+% ------------------------------------------------
+
+\usepackage{acronym}
+\usepackage{booktabs}
+
+\newcommand{\tabitem}{~~\llap{\textbullet}~~}
+
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{setspace}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{algpseudocode}
+\usepackage{ifthen}
+
+\usepackage[intoc]{nomencl}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows}
+
+\usepackage{url}
+
+\usepackage{algorithm}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+% ------------------------------------------------
+% LISTINGS STYLE
+% ------------------------------------------------
+
+\definecolor{codebg}{RGB}{255,255,255}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{codekeyword}{RGB}{211,84,0}
+\definecolor{codestring}{RGB}{31,97,141}
+\definecolor{codecomment}{RGB}{30,132,73}
+\definecolor{codeidentifier}{RGB}{93,173,226}
+
+\lstdefinestyle{thesiscode}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekeyword}\bfseries,
+  stringstyle=\color{codestring},
+  commentstyle=\color{codecomment}\itshape,
+  identifierstyle=\color{codeidentifier},
+  numberstyle=\scriptsize,
+  numbers=left,
+  numbersep=10pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\lstset{style=thesiscode}
+
+% ------------------------------------------------
+% TIKZ STYLES
+% ------------------------------------------------
+
+\tikzstyle{startstop} = [
+rectangle, rounded corners,
+minimum width=3cm, minimum height=1cm,
+text centered, draw=black, fill=red!30
+]
+
+\tikzstyle{io} = [
+trapezium,
+trapezium left angle=70,
+trapezium right angle=110,
+minimum width=3cm,
+minimum height=1cm,
+text centered, draw=black, fill=blue!30
+]
+
+\tikzstyle{process} = [
+rectangle,
+minimum width=3cm,
+minimum height=1cm,
+text centered, draw=black, fill=orange!30
+]
+
+\tikzstyle{decision} = [
+diamond,
+minimum width=3cm,
+minimum height=1cm,
+text centered, draw=black, fill=green!30
+]
+
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+% ------------------------------------------------
+% TABLE OF CONTENTS AND REFERENCES
+% ------------------------------------------------
+
+\usepackage[nottoc,notlof,notlot,notbib]{tocbibind}
+
+\renewcommand\bibname{References}
+
+\makenomenclature
+
+% ------------------------------------------------
+% SPACING
+% ------------------------------------------------
+
+\onehalfspacing
+
+\newcommand{\sun}{\ensuremath{\odot}}
+
+% ------------------------------------------------
+% THEOREM ENVIRONMENTS
+% ------------------------------------------------
+
+\theoremstyle{plain}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{definition}
+
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{condition}[theorem]{Condition}
+\newtheorem{example}[theorem]{Example}
+
+% Removed duplicate introduction theorem definition
+% to avoid: Command \c@introduction already defined.
+
+\theoremstyle{remark}
+
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{theorem}{chapter}
+
+% ------------------------------------------------
+% PAGE SETTINGS
+% ------------------------------------------------
+
+\makeatletter
+
+\def\cleardoublepage{
+\clearpage
+\if@twoside
+\ifodd\c@page
+\else
+\hbox{}
+\thispagestyle{empty}
+\newpage
+\if@twocolumn
+\hbox{}
+\newpage
+\fi
+\fi
+\fi
+}
+
+\makeatother
+
+% ------------------------------------------------
+% TODO COMMAND
+% ------------------------------------------------
+
+\newcommand{\todo}[1]{
+\vspace{5 mm}\par
+\noindent
+\marginpar{\textsc{To Do}}
+\framebox{
+\begin{minipage}[c]{0.95 \textwidth}
+\tt\begin{center}
+#1
+\end{center}
+\end{minipage}
+}
+\vspace{5 mm}\par
+}
+
+% ------------------------------------------------
+% GRAPHICS AND FLOAT SETTINGS
+% ------------------------------------------------
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{placeins}
+
+\raggedbottom
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+
+\graphicspath{{Chap6/}}
+
+% ------------------------------------------------
+% CHAPTER COVER MACRO
+% ------------------------------------------------
+
+\newcommand{\chapterclassic}[2]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \begin{center}
+    \vspace*{0.35\textheight}
+    {\Large\bfseries CHAPTER #1\par}
+    \vspace{2em}
+    {\LARGE\bfseries #2\par}
+  \end{center}
+  \addtocounter{page}{-1}%
+  \clearpage
+}
+
+% ------------------------------------------------
+% DOCUMENT START
+% ------------------------------------------------
+
+\begin{document}
+
+% Title page
+\clearpage
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.2in}
+{\Large\bfseries Web-Based Rickshaw Registration and Tracking System}\\[1em]
+\includegraphics[scale=0.35]{NU-logo.png}\\[2em]
+\textit{A project presented to the National University in partial fulfillment of the requirement for the degree of B.Sc. (Hon's) in Computer Science and Engineering}\\[3.5em]
+\textbf{Submitted by}\\
+\textbf{Shamsul Huda}\\
+Registration No: 20502005479\\
+Session: 2020-2021\\[3em]
+\textbf{Supervised by}\\
+\textbf{Saidur Rahaman}\\
+Senior Lecturer, Department of CSE\\
+Daffodil Institute of IT (DIIT)\\
+\vfill
+\includegraphics[scale=0.25]{DIIT-logo.png}\\[1em]
+Department of Computer Science and Engineering\\
+Daffodil Institute of IT (DIIT), Dhaka\\
+(Affiliated with National University of Bangladesh)\\[1em]
+\textbf{Date of Submission: December 2026}
+\end{center}
+\clearpage
+
+\makeatother
+
+% ------------------------------------------------
+% DECLARATION
+% ------------------------------------------------
+
+\startdeclarationpage
+\input{FrontMatter/declaration}
+\label{declaration}
+
+% ------------------------------------------------
+% CERTIFICATE
+% ------------------------------------------------
+
+\startcertificatepage
+\input{FrontMatter/certificate}
+\label{Certificate}
+
+% ------------------------------------------------
+% ACKNOWLEDGEMENTS
+% ------------------------------------------------
+
+\startacknowledgementspage
+\input{FrontMatter/Acknowledgements}
+\label{Acknowledgements}
+
+% ------------------------------------------------
+% ABSTRACT
+% ------------------------------------------------
+
+\startabstractpage
+\input{Abstract/Abstract}
+\label{Abstract}
+
+% ------------------------------------------------
+% LIST OF ABBREVIATIONS
+% ------------------------------------------------
+
+\listofabbreviations
+
+\section*{
+\begin{center}
+LIST OF ABBREVIATIONS
+\end{center}
+}
+
+\begin{tabular}{p{3cm}p{11cm}}
+
+\textbf{AI} & Artificial Intelligence \\
+
+\textbf{API} & Application Programming Interface \\
+
+\textbf{DFD} & Data Flow Diagram \\
+
+\textbf{ERD} & Entity--Relationship Diagram \\
+
+\textbf{HTTP} & Hypertext Transfer Protocol \\
+
+\textbf{GPS} & Global Positioning System \\
+
+\textbf{IoT} & Internet of Things \\
+
+\textbf{JSON} & JavaScript Object Notation \\
+
+\textbf{ML} & Machine Learning \\
+
+\textbf{QoS} & Quality of Service \\
+
+\textbf{SQL} & Structured Query Language \\
+
+\textbf{UI} & User Interface \\
+
+\textbf{UML} & Unified Modeling Language \\
+
+\textbf{URL} & Uniform Resource Locator \\
+
+\textbf{UX} & User Experience \\
+
+\textbf{WWW} & World Wide Web \\
+
+\end{tabular}
+
+% ------------------------------------------------
+% LIST OF NOTATIONS
+% ------------------------------------------------
+
+\listofnotations
+
+\section*{
+\begin{center}
+LIST OF NOTATIONS
+\end{center}
+}
+
+\begin{tabular}{p{2.5cm}p{10cm}}
+
+$R$ & Rickshaw identifier \\
+
+$LAT$ & Latitude coordinate \\
+
+$LON$ & Longitude coordinate \\
+
+$T$ & Location update timestamp \\
+
+\end{tabular}
+
+% ------------------------------------------------
+% TABLE OF CONTENTS
+% ------------------------------------------------
+
+\listoffigures
+
+\tableofcontents
+
+\printnomenclature[1.5cm]
+
+% ------------------------------------------------
+% MAIN CHAPTERS
+% ------------------------------------------------
+
+\startthechapters
+
+% CHAPTER 1
+
+\chapterclassic{I}{Introduction}
+\input{Chap1/Chapter1}
+
+% CHAPTER 2
+
+\chapterclassic{II}{Background and Related Concepts}
+\input{Chap2/Chapter2}
+
+% CHAPTER 3
+
+\chapterclassic{III}{Requirements and Data Flow}
+\input{Chap3/Chapter3}
+
+% CHAPTER 4
+
+\chapterclassic{IV}{System Analysis and Design}
+\input{Chap4/Chapter4}
+
+% CHAPTER 5
+
+\chapterclassic{V}{System Architecture and Data Design}
+\input{Chap5/Chapter5.tex}
+
+% CHAPTER 6
+
+\chapterclassic{VI}{Algorithms and Flowcharts}
+\input{Chap6/Chapter6.tex}
+
+\chapterclassic{VII}{System Implementation}
+\input{Chap7/Chapter7.tex}
+
+\chapterclassic{VIII}{User Interface and Deployment}
+\input{Chap8/Chapter8.tex}
+
+\chapterclassic{IX}{Software Testing and Evaluation}
+\input{Chap9/Chapter9.tex}
+
+\chapterclassic{X}{Security, Reliability and Performance}
+\input{Chap10/Chapter10.tex}
+
+\chapterclassic{XI}{Limitations and Future Improvements}
+\input{Chap11/Chapter11.tex}
+
+\chapterclassic{XII}{Business Scope and Commercial Opportunities}
+\input{Chap12/Chapter12.tex}
+
+\chapterclassic{XIII}{Conclusion}
+\input{Chap13/Chapter13.tex}
+
+% ------------------------------------------------
+% REFERENCES - APA 7TH EDITION WITH SERIAL NUMBERS
+% ------------------------------------------------
+
+\clearpage
+
+\clearpage
+\input{appendix}
+
+\addcontentsline{toc}{chapter}{References}
+\chapter*{References}
+\begin{enumerate}[label={[\arabic*]}]
+\item Express.js. \textit{Express.js Documentation}. \url{https://expressjs.com/}
+\item React. \textit{React Documentation}. \url{https://react.dev/}
+\item React Router. \textit{React Router Documentation}. \url{https://reactrouter.com/}
+\item Redux Toolkit. \textit{Redux Toolkit Documentation}. \url{https://redux-toolkit.js.org/}
+\item Tailwind Labs. \textit{Tailwind CSS Documentation}. \url{https://tailwindcss.com/docs}
+\item Microsoft. \textit{TypeScript Documentation}. \url{https://www.typescriptlang.org/docs/}
+\item Vite. \textit{Vite Documentation}. \url{https://vite.dev/}
+\item World Wide Web Consortium. \textit{Web Content Accessibility Guidelines (WCAG) 2.2}. \url{https://www.w3.org/TR/WCAG22/}
+\item OWASP Foundation. \textit{OWASP Top 10: Web Application Security Risks}. \url{https://owasp.org/www-project-top-ten/}
+\item International Committee of the Red Cross. \textit{Handbook on Data Protection in Humanitarian Action}. \url{https://www.icrc.org/en/data-protection-humanitarian-action-handbook}
+\item shkms11. \textit{Rickshaw Backend Repository}. \url{https://github.com/shkms11/rickshaw-backend}
+\item shkms11. \textit{Rickshaw Frontend Repository}. \url{https://github.com/shkms11/rickshaw-frontend}
+\end{enumerate}
+
+% ------------------------------------------------
+
+\end{document}

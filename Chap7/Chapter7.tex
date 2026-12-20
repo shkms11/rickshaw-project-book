@@ -1,0 +1,44 @@
+\chapter{System Implementation}
+
+\section{Frontend}
+The frontend repository implements a Vite application with React 19 and TypeScript. Hash routing supports deployment on GitHub Pages. A public home page contains language selection and owner or driver registration/login forms.
+
+The role dashboards include:
+\begin{itemize}
+    \item owner fleet registration, status, assignment, income, subscription, GPS map, and issue report;
+    \item driver profile, GPS sharing, activity entry, wellbeing, and issue reporting;
+    \item admin summary cards, account approval, fleet controls, congestion report, complaints, search, announcements, profile, and map.
+\end{itemize}
+
+\section{Backend}
+The Express application mounts feature routers under \texttt{/api}. Authentication uses \texttt{/api/auth/register} and \texttt{/api/auth/login}. Protected feature routes verify a Bearer JWT and role.
+
+Major backend endpoints include:
+\begin{itemize}
+    \item \texttt{/api/profile} for profile information;
+    \item \texttt{/api/rickshaws} for owner fleet operations;
+    \item \texttt{/api/drivers} for driver profile, activity, status, and GPS;
+    \item \texttt{/api/admin} for dashboard counts, approvals, search, announcements, and managed accounts;
+    \item \texttt{/api/fleet-actions} for lost-rickshaw and removal requests;
+    \item \texttt{/api/complaints} for complaint submission and review;
+    \item \texttt{/api/subscriptions} for trial, plan price, checkout, and callbacks;
+    \item \texttt{/api/ai/chat} for the assistant.
+\end{itemize}
+
+\section{Authentication}
+The registration API creates PENDING driver or owner accounts. Login compares bcrypt passwords and issues a one-day JWT containing user ID and role. Restricted, pending, and rejected accounts do not receive normal access.
+
+\section{GPS Implementation}
+The driver sends latitude, longitude, and optional accuracy. Zod validates the ranges. Prisma upserts one \texttt{DriverLocation} per driver. The location source starts as LIVE and changes to LAST\_KNOWN when sharing stops. The API marks points live only when they are less than two minutes old.
+
+\section{Payments}
+Owner subscriptions use SSLCommerz. The default sandbox store is \texttt{testbox}, but real credentials are kept in backend environment variables. Checkout is optional and does not block fleet features. A callback verifies the result before a payment and \texttt{paidUntil} date are updated.
+
+\section{AI Assistant}
+The assistant works on the public page and with optional authentication. It can return built-in answers and role-scoped summaries. Groq is optional. Sensitive user data is sent to Groq only in authorized contexts and only when the backend provider key is configured.
+
+\section{Build and Deployment}
+The frontend repository's production build completed successfully. The backend repository's TypeScript build completed with Prisma generation using a temporary non-secret database URL. The backend health endpoint returned HTTP 200. Frontend and backend deployment settings must use matching public origins and HTTPS for browser GPS.
+
+\section{Summary}
+The implementation combines account approval, fleet management, live location reports, complaints, owner plans, and an AI assistant behind a role-protected Express API.
